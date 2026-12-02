@@ -10,6 +10,9 @@ public sealed record DateRange
         {
             throw new BusinessRuleException("The end date cannot be before the start date.");
         }
+
+        Start = start;
+        End = end;
     }
 
     public DateOnly Start { get; }
