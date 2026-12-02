@@ -38,6 +38,11 @@ public sealed class LeaveRequest : BaseEntity
 
     public void Cancel()
     {
+        if (Status is not LeaveStatus.Pending)
+        {
+            throw new BusinessRuleException("Only pending leave requests can be modified.");
+        }
+
         Status = LeaveStatus.Cancelled;
     }
 }
