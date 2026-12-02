@@ -45,4 +45,7 @@ public sealed class LeaveRequest : BaseEntity
 
         Status = LeaveStatus.Cancelled;
     }
+
+    public void Update(LeaveType type, DateRange period, string? reason, DateOnly today) =>
+    throw new NotImplementedException();
 }

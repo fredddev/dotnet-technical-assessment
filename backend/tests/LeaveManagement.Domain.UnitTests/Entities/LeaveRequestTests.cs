@@ -99,6 +99,23 @@ public class LeaveRequestTests
         act.ShouldThrow<BusinessRuleException>();
     }
 
+    [Fact]
+    public void Update_WhenPending_ShouldReplaceValues()
+    {
+        // Arrange
+        var request = CreatePendingVacation();
+        var newPeriod = December(21, 23);
+
+        // Act
+        request.Update(LeaveType.Personal, newPeriod, "Moving house", Today);
+
+        // Assert
+        request.Type.ShouldBe(LeaveType.Personal);
+        request.Period.ShouldBe(newPeriod);
+        request.Reason.ShouldBe("Moving house");
+        request.Status.ShouldBe(LeaveStatus.Pending); // editing does not change the status
+    }
+
     private static LeaveRequest CreatePendingVacation() =>
         LeaveRequest.Create(Guid.NewGuid(), LeaveType.Vacation, December(14, 18), null, Today);
 
