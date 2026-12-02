@@ -21,5 +21,18 @@ public sealed record DateRange
 
     public bool Overlaps(DateRange other) => Start <= other.End && other.Start <= End;
     
-    public int BusinessDays() => throw new NotImplementedException();
+    public int BusinessDays()
+    {
+        var count = 0;
+
+        for (var day = Start; day <= End; day = day.AddDays(1))
+        {
+            if (day.DayOfWeek is not (DayOfWeek.Saturday or DayOfWeek.Sunday))
+            {
+                count++;
+            }
+        }
+
+        return count;
+    }
 }
