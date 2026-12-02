@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/LeaveManagement.Api.Common/LeaveManagement.Api.Common.csproj" />
+    <Project Path="src/LeaveManagement.Application/LeaveManagement.Application.csproj" />
+    <Project Path="src/LeaveManagement.Auth.Api/LeaveManagement.Auth.Api.csproj" />
+    <Project Path="src/LeaveManagement.Domain/LeaveManagement.Domain.csproj" />
+    <Project Path="src/LeaveManagement.Infrastructure/LeaveManagement.Infrastructure.csproj" />
+    <Project Path="src/LeaveManagement.Leaves.Api/LeaveManagement.Leaves.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/LeaveManagement.Application.UnitTests/LeaveManagement.Application.UnitTests.csproj" />
+    <Project Path="tests/LeaveManagement.Auth.Api.Tests/LeaveManagement.Auth.Api.Tests.csproj" />
+    <Project Path="tests/LeaveManagement.Domain.UnitTests/LeaveManagement.Domain.UnitTests.csproj" />
+    <Project Path="tests/LeaveManagement.Infrastructure.IntegrationTests/LeaveManagement.Infrastructure.IntegrationTests.csproj" />
+    <Project Path="tests/LeaveManagement.Leaves.Api.Tests/LeaveManagement.Leaves.Api.Tests.csproj" />
+  </Folder>
+</Solution>
