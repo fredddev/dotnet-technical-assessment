@@ -28,7 +28,7 @@ public sealed class LeaveRequest : BaseEntity
 
     public static LeaveRequest Create(Guid userId, LeaveType type, DateRange period, string? reason, DateOnly today)
     {
-        if (period.Start < today)
+        if (type is LeaveType.Vacation or LeaveType.Personal && period.Start < today)
         {
             throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
         }
