@@ -19,5 +19,19 @@ public class DateRangeTests
         // Assert
         act.ShouldThrow<BusinessRuleException>();
     }
+
+    [Fact]
+    public void Constructor_WhenStartEqualsEnd_ShouldCreateSingleDayRange()
+    {
+        // Arrange
+        var day = new DateOnly(2026, 12, 15);
+
+        // Act
+        var range = new DateRange(day, day);
+
+        // Assert
+        range.Start.ShouldBe(day);
+        range.End.ShouldBe(day);
+    }
 }
 
