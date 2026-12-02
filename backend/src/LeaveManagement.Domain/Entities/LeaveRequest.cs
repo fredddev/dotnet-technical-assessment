@@ -28,12 +28,18 @@ public sealed class LeaveRequest : BaseEntity
 
     public static LeaveRequest Create(Guid userId, LeaveType type, DateRange period, string? reason, DateOnly today)
     {
-        if (type is LeaveType.Vacation or LeaveType.Personal && period.Start < today)
-        {
-            throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
-        }
+        EnsureStartIsNotInThePast(type, period, today);
 
         return new LeaveRequest(userId, type, period, reason);
+    }
+
+    public void Update(LeaveType type, DateRange period, string? reason, DateOnly today)
+    {
+        EnsureStartIsNotInThePast(type, period, today);
+
+        Type = type;
+        Period = period;
+        Reason = reason;
     }
 
     public void Cancel()
@@ -46,15 +52,11 @@ public sealed class LeaveRequest : BaseEntity
         Status = LeaveStatus.Cancelled;
     }
 
-    public void Update(LeaveType type, DateRange period, string? reason, DateOnly today)
+    private static void EnsureStartIsNotInThePast(LeaveType type, DateRange period, DateOnly today)
     {
         if (type is LeaveType.Vacation or LeaveType.Personal && period.Start < today)
         {
             throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
         }
-
-        Type = type;
-        Period = period;
-        Reason = reason;
     }
 }
