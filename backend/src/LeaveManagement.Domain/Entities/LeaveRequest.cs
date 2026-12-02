@@ -35,6 +35,11 @@ public sealed class LeaveRequest : BaseEntity
 
     public void Update(LeaveType type, DateRange period, string? reason, DateOnly today)
     {
+        if (Status is not LeaveStatus.Pending)
+        {
+            throw new BusinessRuleException("Only pending leave requests can be modified.");
+        }
+
         EnsureStartIsNotInThePast(type, period, today);
 
         Type = type;
