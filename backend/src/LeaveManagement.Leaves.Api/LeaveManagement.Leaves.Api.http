@@ -1,0 +1,6 @@
+@LeaveManagement.Leaves.Api_HostAddress = http://localhost:5198
+
+GET {{LeaveManagement.Leaves.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
