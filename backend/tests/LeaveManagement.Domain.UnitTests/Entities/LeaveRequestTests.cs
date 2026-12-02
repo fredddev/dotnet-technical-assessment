@@ -27,6 +27,20 @@ public class LeaveRequestTests
     }
 
     [Fact]
+    public void Create_WhenSickStartsInThePast_ShouldCreateRequest()
+    {
+        // Arrange
+        var period = December(1, 2); // started yesterday
+
+        // Act
+        var request = LeaveRequest.Create(Guid.NewGuid(), LeaveType.Sick, period, null, Today);
+
+        // Assert
+        request.Period.ShouldBe(period);
+        request.Status.ShouldBe(LeaveStatus.Pending);
+    }
+
+    [Fact]
     public void Create_WithValidData_ShouldCreatePendingRequest()
     {
         // Arrange
