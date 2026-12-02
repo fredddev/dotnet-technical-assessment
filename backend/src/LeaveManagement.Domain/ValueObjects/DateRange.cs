@@ -19,5 +19,5 @@ public sealed record DateRange
 
     public DateOnly End { get; }
 
-    public bool Overlaps(DateRange other) => throw new NotImplementedException();
+    public bool Overlaps(DateRange other) => Start <= other.End && other.Start <= End;
 }
