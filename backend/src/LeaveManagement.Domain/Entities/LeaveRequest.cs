@@ -36,4 +36,5 @@ public sealed class LeaveRequest : BaseEntity
         return new LeaveRequest(userId, type, period, reason);
     }
 
+    public void Cancel() => throw new NotImplementedException();
 }

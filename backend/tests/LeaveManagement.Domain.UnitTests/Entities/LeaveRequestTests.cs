@@ -72,6 +72,22 @@ public class LeaveRequestTests
         request.Status.ShouldBe(LeaveStatus.Pending);
     }
 
+    [Fact]
+    public void Cancel_WhenPending_ShouldSetStatusToCancelled()
+    {
+        // Arrange
+        var request = CreatePendingVacation();
+
+        // Act
+        request.Cancel();
+
+        // Assert
+        request.Status.ShouldBe(LeaveStatus.Cancelled);
+    }
+
+    private static LeaveRequest CreatePendingVacation() =>
+        LeaveRequest.Create(Guid.NewGuid(), LeaveType.Vacation, December(14, 18), null, Today);
+
     // Builds a range inside December 2026 to keep the test data short.
     private static DateRange December(int startDay, int endDay) =>
         new(new DateOnly(2026, 12, startDay), new DateOnly(2026, 12, endDay));
