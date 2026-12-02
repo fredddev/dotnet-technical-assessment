@@ -116,6 +116,19 @@ public class LeaveRequestTests
         request.Status.ShouldBe(LeaveStatus.Pending); // editing does not change the status
     }
 
+    [Fact]
+    public void Update_WhenVacationStartsInThePast_ShouldThrowBusinessRuleException()
+    {
+        // Arrange
+        var request = CreatePendingVacation();
+
+        // Act
+        var act = () => request.Update(LeaveType.Vacation, December(1, 4), null, Today);
+
+        // Assert
+        act.ShouldThrow<BusinessRuleException>();
+    }
+
     private static LeaveRequest CreatePendingVacation() =>
         LeaveRequest.Create(Guid.NewGuid(), LeaveType.Vacation, December(14, 18), null, Today);
 
