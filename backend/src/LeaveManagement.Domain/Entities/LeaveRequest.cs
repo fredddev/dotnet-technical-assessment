@@ -1,5 +1,6 @@
 ﻿using LeaveManagement.Domain.Common;
 using LeaveManagement.Domain.Enums;
+using LeaveManagement.Domain.Exceptions;
 using LeaveManagement.Domain.ValueObjects;
 
 namespace LeaveManagement.Domain.Entities;
@@ -25,6 +26,14 @@ public sealed class LeaveRequest : BaseEntity
 
     public LeaveStatus Status { get; private set; }
 
-    public static LeaveRequest Create(Guid userId, LeaveType type, DateRange period, string? reason, DateOnly today) =>
-        new(userId, type, period, reason);
+    public static LeaveRequest Create(Guid userId, LeaveType type, DateRange period, string? reason, DateOnly today)
+    {
+        if (period.Start < today)
+        {
+            throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
+        }
+
+        return new LeaveRequest(userId, type, period, reason);
+    }
+
 }
