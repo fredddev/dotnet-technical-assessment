@@ -41,6 +41,19 @@ public class LeaveRequestTests
     }
 
     [Fact]
+    public void Create_WhenVacationStartsToday_ShouldCreateRequest()
+    {
+        // Arrange
+        var period = December(2, 4); // starts today
+
+        // Act
+        var request = LeaveRequest.Create(Guid.NewGuid(), LeaveType.Vacation, period, null, Today);
+
+        // Assert
+        request.Period.Start.ShouldBe(Today);
+    }
+
+    [Fact]
     public void Create_WithValidData_ShouldCreatePendingRequest()
     {
         // Arrange
