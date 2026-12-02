@@ -35,6 +35,18 @@ public class DateRangeTests
         range.End.ShouldBe(day);
     }
 
+    [Fact]
+    public void Equals_WithSameDates_ShouldBeEqual()
+    {
+        // Arrange
+        var first = new DateRange(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 11));
+        var second = new DateRange(new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 11));
+
+        // Act & Assert
+        first.ShouldBe(second);
+    }
+
+
     [Theory]
     [InlineData("2026-12-07", "2026-12-11", 5)]  // Monday to Friday
     [InlineData("2026-12-12", "2026-12-13", 0)]  // Saturday and Sunday
