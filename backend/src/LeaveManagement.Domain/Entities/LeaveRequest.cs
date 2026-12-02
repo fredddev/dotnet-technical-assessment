@@ -48,6 +48,11 @@ public sealed class LeaveRequest : BaseEntity
 
     public void Update(LeaveType type, DateRange period, string? reason, DateOnly today)
     {
+        if (type is LeaveType.Vacation or LeaveType.Personal && period.Start < today)
+        {
+            throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
+        }
+
         Type = type;
         Period = period;
         Reason = reason;
