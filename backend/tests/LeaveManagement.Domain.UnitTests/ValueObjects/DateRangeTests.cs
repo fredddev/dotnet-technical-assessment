@@ -36,6 +36,24 @@ public class DateRangeTests
     }
 
     [Theory]
+    [InlineData("2026-12-07", "2026-12-11", 5)]  // Monday to Friday
+    [InlineData("2026-12-12", "2026-12-13", 0)]  // Saturday and Sunday
+    [InlineData("2026-12-11", "2026-12-14", 2)]  // Friday to Monday (spans the weekend)
+    [InlineData("2026-12-07", "2026-12-07", 1)]  // a single business day
+    [InlineData("2026-12-07", "2026-12-20", 10)] // two full weeks
+    public void BusinessDays_ForRange_ShouldCountWeekdaysOnly(string start, string end, int expected)
+    {
+        // Arrange
+        var range = Range(start, end);
+
+        // Act
+        var businessDays = range.BusinessDays();
+
+        // Assert
+        businessDays.ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData("2026-12-01", "2026-12-05", "2026-12-03", "2026-12-08", true)]  // partial overlap
     [InlineData("2026-12-01", "2026-12-05", "2026-12-05", "2026-12-10", true)]  // share the last/first day
     [InlineData("2026-12-01", "2026-12-05", "2026-12-06", "2026-12-10", false)] // adjacent
