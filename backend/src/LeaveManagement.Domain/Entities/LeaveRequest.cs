@@ -12,6 +12,7 @@ public sealed class LeaveRequest : BaseEntity
         Type = type;
         Period = period;
         Reason = reason;
+        Status = LeaveStatus.Pending;
     }
 
     public Guid UserId { get; private set; }
@@ -25,5 +26,5 @@ public sealed class LeaveRequest : BaseEntity
     public LeaveStatus Status { get; private set; }
 
     public static LeaveRequest Create(Guid userId, LeaveType type, DateRange period, string? reason, DateOnly today) =>
-        throw new NotImplementedException();
+        new(userId, type, period, reason);
 }
