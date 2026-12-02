@@ -129,6 +129,20 @@ public class LeaveRequestTests
         act.ShouldThrow<BusinessRuleException>();
     }
 
+    [Fact]
+    public void Update_WhenCancelled_ShouldThrowBusinessRuleException()
+    {
+        // Arrange
+        var request = CreatePendingVacation();
+        request.Cancel();
+
+        // Act
+        var act = () => request.Update(LeaveType.Vacation, December(21, 23), null, Today);
+
+        // Assert
+        act.ShouldThrow<BusinessRuleException>();
+    }
+
     private static LeaveRequest CreatePendingVacation() =>
         LeaveRequest.Create(Guid.NewGuid(), LeaveType.Vacation, December(14, 18), null, Today);
 
