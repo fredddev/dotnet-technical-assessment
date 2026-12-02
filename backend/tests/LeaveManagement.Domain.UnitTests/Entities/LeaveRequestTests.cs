@@ -1,0 +1,35 @@
+﻿using LeaveManagement.Domain.Entities;
+using LeaveManagement.Domain.Enums;
+using LeaveManagement.Domain.ValueObjects;
+using Shouldly;
+
+namespace LeaveManagement.Domain.UnitTests.Entities;
+
+public class LeaveRequestTests
+{
+    // Fixed "today" so every date rule is deterministic.
+    private static readonly DateOnly Today = new(2026, 12, 2);
+
+    [Fact]
+    public void Create_WithValidData_ShouldCreatePendingRequest()
+    {
+        // Arrange
+        var userId = Guid.NewGuid();
+        var period = December(14, 18);
+
+        // Act
+        var request = LeaveRequest.Create(userId, LeaveType.Vacation, period, "Family trip", Today);
+
+        // Assert
+        request.Id.ShouldNotBe(Guid.Empty);
+        request.UserId.ShouldBe(userId);
+        request.Type.ShouldBe(LeaveType.Vacation);
+        request.Period.ShouldBe(period);
+        request.Reason.ShouldBe("Family trip");
+        request.Status.ShouldBe(LeaveStatus.Pending);
+    }
+
+    // Builds a range inside December 2026 to keep the test data short.
+    private static DateRange December(int startDay, int endDay) =>
+        new(new DateOnly(2026, 12, startDay), new DateOnly(2026, 12, endDay));
+}
