@@ -1,14 +1,18 @@
-﻿namespace LeaveManagement.Domain.ValueObjects
+﻿using LeaveManagement.Domain.Exceptions;
+
+namespace LeaveManagement.Domain.ValueObjects;
+
+public sealed record DateRange
 {
-    public sealed record DateRange
+    public DateRange(DateOnly start, DateOnly end)
     {
-        public DateRange(DateOnly start, DateOnly end)
+        if (end < start)
         {
-            throw new NotImplementedException();
+            throw new BusinessRuleException("The end date cannot be before the start date.");
         }
-
-        public DateOnly Start { get; }
-
-        public DateOnly End { get; }
     }
+
+    public DateOnly Start { get; }
+
+    public DateOnly End { get; }
 }
