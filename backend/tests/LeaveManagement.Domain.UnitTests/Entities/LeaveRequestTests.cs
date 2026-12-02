@@ -1,5 +1,6 @@
 ﻿using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
+using LeaveManagement.Domain.Exceptions;
 using LeaveManagement.Domain.ValueObjects;
 using Shouldly;
 
@@ -9,6 +10,21 @@ public class LeaveRequestTests
 {
     // Fixed "today" so every date rule is deterministic.
     private static readonly DateOnly Today = new(2026, 12, 2);
+
+    [Theory]
+    [InlineData(LeaveType.Vacation)]
+    [InlineData(LeaveType.Personal)]
+    public void Create_WhenStartIsInThePast_ShouldThrowBusinessRuleException(LeaveType type)
+    {
+        // Arrange
+        var period = December(1, 4); // starts yesterday
+
+        // Act
+        var act = () => LeaveRequest.Create(Guid.NewGuid(), type, period, null, Today);
+
+        // Assert
+        act.ShouldThrow<BusinessRuleException>();
+    }
 
     [Fact]
     public void Create_WithValidData_ShouldCreatePendingRequest()
