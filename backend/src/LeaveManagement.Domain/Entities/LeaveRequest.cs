@@ -35,10 +35,7 @@ public sealed class LeaveRequest : BaseEntity
 
     public void Update(LeaveType type, DateRange period, string? reason, DateOnly today)
     {
-        if (Status is not LeaveStatus.Pending)
-        {
-            throw new BusinessRuleException("Only pending leave requests can be modified.");
-        }
+        EnsurePending();
 
         EnsureStartIsNotInThePast(type, period, today);
 
@@ -49,12 +46,17 @@ public sealed class LeaveRequest : BaseEntity
 
     public void Cancel()
     {
+        EnsurePending();
+
+        Status = LeaveStatus.Cancelled;
+    }
+
+    private void EnsurePending()
+    {
         if (Status is not LeaveStatus.Pending)
         {
             throw new BusinessRuleException("Only pending leave requests can be modified.");
         }
-
-        Status = LeaveStatus.Cancelled;
     }
 
     private static void EnsureStartIsNotInThePast(LeaveType type, DateRange period, DateOnly today)
@@ -63,5 +65,5 @@ public sealed class LeaveRequest : BaseEntity
         {
             throw new BusinessRuleException("Vacation and personal leave cannot start in the past.");
         }
-    }
+    }   
 }
