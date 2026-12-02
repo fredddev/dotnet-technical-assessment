@@ -18,4 +18,6 @@ public sealed record DateRange
     public DateOnly Start { get; }
 
     public DateOnly End { get; }
+
+    public bool Overlaps(DateRange other) => throw new NotImplementedException();
 }

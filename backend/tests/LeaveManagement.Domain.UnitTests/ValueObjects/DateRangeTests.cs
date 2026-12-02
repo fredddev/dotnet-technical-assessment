@@ -1,4 +1,5 @@
-﻿using LeaveManagement.Domain.Exceptions;
+﻿using System.Globalization;
+using LeaveManagement.Domain.Exceptions;
 using LeaveManagement.Domain.ValueObjects;
 using Shouldly;
 
@@ -33,5 +34,34 @@ public class DateRangeTests
         range.Start.ShouldBe(day);
         range.End.ShouldBe(day);
     }
+
+    [Theory]
+    [InlineData("2026-12-01", "2026-12-05", "2026-12-03", "2026-12-08", true)]  // partial overlap
+    [InlineData("2026-12-01", "2026-12-05", "2026-12-05", "2026-12-10", true)]  // share the last/first day
+    [InlineData("2026-12-01", "2026-12-05", "2026-12-06", "2026-12-10", false)] // adjacent
+    [InlineData("2026-12-01", "2026-12-10", "2026-12-03", "2026-12-04", true)]  // one inside the other
+    [InlineData("2026-12-01", "2026-12-05", "2026-12-01", "2026-12-05", true)]  // identical
+    [InlineData("2026-12-01", "2026-12-05", "2026-12-10", "2026-12-12", false)] // separate
+    public void Overlaps_WithVariousRanges_ShouldReturnExpected(
+        string firstStart, string firstEnd, string secondStart, string secondEnd, bool expected)
+    {
+        // Arrange
+        var first = Range(firstStart, firstEnd);
+        var second = Range(secondStart, secondEnd);
+
+        // Act
+        var firstOverlapsSecond = first.Overlaps(second);
+        var secondOverlapsFirst = second.Overlaps(first);
+
+        // Assert
+        firstOverlapsSecond.ShouldBe(expected);
+        secondOverlapsFirst.ShouldBe(expected);
+    }
+
+    private static DateRange Range(string start, string end) =>
+        new(Parse(start), Parse(end));
+
+    private static DateOnly Parse(string value) =>
+        DateOnly.Parse(value, CultureInfo.InvariantCulture);
 }
 
