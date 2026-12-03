@@ -20,8 +20,11 @@ public sealed class UserRepository : IUserRepository
         throw new NotImplementedException();
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+        _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
 
-    public Task AddAsync(User user, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task AddAsync(User user, CancellationToken ct)
+    {
+        _context.Users.Add(user);
+        await _context.SaveChangesAsync(ct);
+    }
 }
