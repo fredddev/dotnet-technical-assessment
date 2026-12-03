@@ -1,0 +1,59 @@
+using LeaveManagement.Application.LeaveRequests;
+using LeaveManagement.Application.LeaveRequests.Dtos;
+using LeaveManagement.Domain.Enums;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace LeaveManagement.Leaves.Api.Controllers;
+
+[ApiController]
+[Authorize]
+[Route("api/leave-requests")]
+[ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+public sealed class LeaveRequestsController : ControllerBase
+{
+    private readonly ILeaveRequestService _service;
+
+    public LeaveRequestsController(ILeaveRequestService service)
+    {
+        _service = service;
+    }
+
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<LeaveRequestDto>>(StatusCodes.Status200OK)]
+    public Task<ActionResult<IReadOnlyList<LeaveRequestDto>>> List([FromQuery] LeaveStatus? status, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    public Task<ActionResult<LeaveRequestDto>> GetById(Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    [HttpGet("balance")]
+    [ProducesResponseType<LeaveBalanceDto>(StatusCodes.Status200OK)]
+    public Task<ActionResult<LeaveBalanceDto>> GetBalance(CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    [HttpPost]
+    [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status201Created)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<ActionResult<LeaveRequestDto>> Create(CreateLeaveRequestRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Update(Guid id, UpdateLeaveRequestRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
+    public Task<IActionResult> Cancel(Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+}
