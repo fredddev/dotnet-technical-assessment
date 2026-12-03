@@ -100,4 +100,20 @@ public class ProblemDetailsExceptionHandlerTests
         problem.Errors["Email"].ShouldBe(new[] { "Email is required.", "Email is not valid." });
         problem.Errors["Password"].ShouldBe(new[] { "Password is required." });
     }
+
+    [Fact]
+    public async Task TryHandleAsync_WithUnexpectedException_ShouldReturn500WithoutInternalDetails()
+    {
+        // Arrange
+        var exception = new InvalidOperationException("Npgsql: password authentication failed for user postgres");
+
+        // Act
+        var handled = await _sut.TryHandleAsync(_httpContext, exception, TestContext.Current.CancellationToken);
+
+        // Assert
+        handled.ShouldBeTrue();
+        _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status500InternalServerError);
+        _written!.ProblemDetails.Status.ShouldBe(StatusCodes.Status500InternalServerError);
+        _written.ProblemDetails.Detail.ShouldBe("An unexpected error occurred.");
+    }
 }
