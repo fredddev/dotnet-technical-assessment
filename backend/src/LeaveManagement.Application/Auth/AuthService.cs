@@ -48,6 +48,8 @@ public sealed class AuthService : IAuthService
 
         await _userRepository.AddAsync(user, ct);
 
+        _logger.LogInformation("User {UserId} registered", user.Id);
+
         return user.ToDto();
     }
 
@@ -60,6 +62,7 @@ public sealed class AuthService : IAuthService
 
         if (user is null || !_passwordHasher.Verify(user.PasswordHash, request.Password))
         {
+            _logger.LogWarning("Failed login attempt for {Email}", email);
             throw new InvalidCredentialsException();
         }
 
