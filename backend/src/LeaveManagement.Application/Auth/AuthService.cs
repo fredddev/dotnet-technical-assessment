@@ -68,9 +68,10 @@ public sealed class AuthService : IAuthService
 
     public async Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct)
     {
-        var user = await _userRepository.GetByIdAsync(userId, ct);
+        var user = await _userRepository.GetByIdAsync(userId, ct)
+            ?? throw new NotFoundException($"User {userId} was not found.");
 
-        return user!.ToDto();
+        return user.ToDto();
     }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
