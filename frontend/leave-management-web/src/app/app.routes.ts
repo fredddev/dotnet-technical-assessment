@@ -22,6 +22,18 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/leave-requests/list/leave-requests-page').then((m) => m.LeaveRequestsPage),
       },
+      {
+        path: 'new',
+        title: 'New leave request',
+        loadComponent: () =>
+          import('./features/leave-requests/form/leave-request-form-page').then((m) => m.LeaveRequestFormPage),
+      },
+      {
+        path: ':id/edit',
+        title: 'Edit leave request',
+        loadComponent: () =>
+          import('./features/leave-requests/form/leave-request-form-page').then((m) => m.LeaveRequestFormPage),
+      },
     ],
   },
   { path: '', pathMatch: 'full', redirectTo: 'leave-requests' },

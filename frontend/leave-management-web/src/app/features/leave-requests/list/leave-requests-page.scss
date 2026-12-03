@@ -1,0 +1,100 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.balance {
+  margin-bottom: 16px;
+}
+
+.label,
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.label {
+  font: var(--mat-sys-label-large);
+}
+
+.balance-value {
+  margin: 4px 0 12px;
+
+  strong {
+    font: var(--mat-sys-headline-medium);
+  }
+}
+
+.hint {
+  display: block;
+  margin-top: 6px;
+  font: var(--mat-sys-body-small);
+}
+
+.filter {
+  width: 220px;
+  max-width: 100%;
+}
+
+.requests-table {
+  width: 100%;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.cards {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card-row,
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-actions {
+  justify-content: flex-end;
+}
+
+.card-dates,
+.card-reason {
+  margin: 8px 0 0;
+}
+
+.card-reason {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.empty {
+  padding: 32px 0;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Phones: the table becomes a list of cards.
+@media (max-width: 719px) {
+  .requests-table {
+    display: none;
+  }
+
+  .cards {
+    display: flex;
+  }
+}
