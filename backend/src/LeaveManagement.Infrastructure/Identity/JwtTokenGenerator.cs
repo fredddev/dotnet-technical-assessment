@@ -22,6 +22,7 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator
 
     public string Generate(User user)
     {
+        var now = _timeProvider.GetUtcNow().UtcDateTime;
         var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.Key));
 
         var descriptor = new SecurityTokenDescriptor
@@ -32,6 +33,9 @@ public sealed class JwtTokenGenerator : IJwtTokenGenerator
                 new Claim(JwtRegisteredClaimNames.Email, user.Email),
                 new Claim(JwtRegisteredClaimNames.Name, user.FullName),
             ]),
+            IssuedAt = now,
+            NotBefore = now,
+            Expires = now.AddMinutes(_options.ExpirationMinutes),
             SigningCredentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256),
         };
 
