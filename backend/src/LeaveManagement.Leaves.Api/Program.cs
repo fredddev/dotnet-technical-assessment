@@ -1,23 +1,27 @@
+using LeaveManagement.Api.Common;
+using LeaveManagement.Api.Common.Logging;
+using LeaveManagement.Application;
+using LeaveManagement.Infrastructure;
+using LeaveManagement.Infrastructure.Identity;
+using Serilog;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-
-builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddOpenApi();
+builder.AddSerilogLogging();
+builder.Services.AddApplicationServices();
+builder.Services.AddInfrastructureServices(builder.Configuration);
+builder.Services.AddJwtAuthentication(builder.Configuration);
+builder.Services.AddApiDefaults(builder.Configuration);
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.MapOpenApi();
-}
-
-app.UseHttpsRedirection();
-
+app.UseSerilogRequestLogging();
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+app.UseCors();
+app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapControllers();
+app.MapApiDefaults();
 
 app.Run();
