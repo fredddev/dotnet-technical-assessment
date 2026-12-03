@@ -48,6 +48,19 @@ public class CreateLeaveRequestRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.EndDate);
     }
 
+    [Fact]
+    public void Validate_WhenReasonIsLongerThan500Characters_ShouldHaveError()
+    {
+        // Arrange
+        var request = ValidRequest() with { Reason = new string('a', 501) };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Reason);
+    }
+
     private static CreateLeaveRequestRequest ValidRequest() =>
         new(LeaveType.Vacation, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 11), "Family trip");
 }
