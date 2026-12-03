@@ -1,5 +1,7 @@
+using LeaveManagement.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
 namespace LeaveManagement.Api.Common.Errors;
@@ -17,6 +19,23 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
         _logger = logger;
     }
 
-    public ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken) =>
-        throw new NotImplementedException();
+    public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
+    {
+        ProblemDetails problemDetails = exception switch
+        {
+            BusinessRuleException => Problem(StatusCodes.Status422UnprocessableEntity, exception.Message),
+            _ => throw new NotImplementedException(),
+        };
+
+        httpContext.Response.StatusCode = problemDetails.Status!.Value;
+
+        return await _problemDetailsService.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = httpContext,
+            ProblemDetails = problemDetails,
+        });
+    }
+
+    private static ProblemDetails Problem(int status, string detail) =>
+        new() { Status = status, Detail = detail };
 }
