@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LeaveManagement.Application.Auth.Dtos;
+using Microsoft.AspNetCore.Mvc;
 using Shouldly;
 
 namespace LeaveManagement.Auth.Api.Tests.Integration;
@@ -108,5 +109,32 @@ public class AuthApiTests : IClassFixture<AuthApiFactory>
         response.StatusCode.ShouldBe(HttpStatusCode.OK);
         var user = await response.Content.ReadFromJsonAsync<UserDto>(Ct);
         user!.Email.ShouldBe(email);
+    }
+
+    [Fact]
+    public async Task Register_WithInvalidBody_ShouldReturn400WithFieldErrors()
+    {
+        // Arrange: non-empty values, so the FluentValidation rules (not model binding) reject them.
+        var request = new RegisterRequest("Ana Lopez", "not-an-email", "123");
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/api/auth/register", request, Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>(Ct);
+        problem!.Errors.ShouldContainKey("Email");
+        problem.Errors.ShouldContainKey("Password");
+    }
+
+    [Fact]
+    public async Task Health_ShouldReturn200()
+    {
+        // Act
+        var response = await _client.GetAsync("/health", Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).ShouldBe("Healthy");
     }
 }
