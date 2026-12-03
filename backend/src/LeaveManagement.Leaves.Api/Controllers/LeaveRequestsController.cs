@@ -39,8 +39,11 @@ public sealed class LeaveRequestsController : ControllerBase
 
     [HttpGet("balance")]
     [ProducesResponseType<LeaveBalanceDto>(StatusCodes.Status200OK)]
-    public Task<ActionResult<LeaveBalanceDto>> GetBalance(CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<LeaveBalanceDto>> GetBalance(CancellationToken ct)
+    {
+        var balance = await _service.GetBalanceAsync(User.GetUserId(), ct);
+        return Ok(balance);
+    }
 
     [HttpPost]
     [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status201Created)]
