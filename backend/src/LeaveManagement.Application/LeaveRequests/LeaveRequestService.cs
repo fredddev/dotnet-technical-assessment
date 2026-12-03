@@ -83,6 +83,8 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
     public async Task UpdateAsync(Guid userId, Guid id, UpdateLeaveRequestRequest request, CancellationToken ct)
     {
+        await _updateValidator.ValidateAndThrowAsync(request, ct);
+
         var leaveRequest = await _repository.GetByIdAsync(id, ct);
         var period = new DateRange(request.StartDate, request.EndDate);
 
