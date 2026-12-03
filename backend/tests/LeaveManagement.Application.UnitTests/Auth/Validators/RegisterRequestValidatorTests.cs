@@ -37,5 +37,21 @@ public class RegisterRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Email);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("1234567")]
+    public void Validate_WhenPasswordIsShorterThan8Characters_ShouldHaveError(string? password)
+    {
+        // Arrange
+        var request = ValidRequest() with { Password = password! };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.Password);
+    }
+
     private static RegisterRequest ValidRequest() => new("Ana Torres", "ana@example.com", "Secret123!");
 }
