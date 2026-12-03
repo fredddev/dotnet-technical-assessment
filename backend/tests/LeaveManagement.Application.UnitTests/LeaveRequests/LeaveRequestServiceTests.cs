@@ -117,6 +117,20 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).AddAsync(Arg.Any<LeaveRequest>(), Ct);
     }
 
+    [Fact]
+    public async Task Create_WhenSickLeaveExceedsVacationBalance_ShouldSucceed()
+    {
+        // Arrange
+        StubActiveRequests(ThirteenDaysOfVacation());
+        var request = new CreateLeaveRequestRequest(LeaveType.Sick, Dec(28), Dec(31), null); // 4 business days
+
+        // Act
+        await _sut.CreateAsync(UserId, request, Ct);
+
+        // Assert
+        await _repository.Received(1).AddAsync(Arg.Any<LeaveRequest>(), Ct);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
