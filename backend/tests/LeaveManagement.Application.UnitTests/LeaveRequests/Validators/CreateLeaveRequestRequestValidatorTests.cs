@@ -22,6 +22,32 @@ public class CreateLeaveRequestRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Type);
     }
 
+    [Fact]
+    public void Validate_WhenStartDateIsMissing_ShouldHaveError()
+    {
+        // Arrange
+        var request = ValidRequest() with { StartDate = default };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.StartDate);
+    }
+
+    [Fact]
+    public void Validate_WhenEndDateIsMissing_ShouldHaveError()
+    {
+        // Arrange
+        var request = ValidRequest() with { EndDate = default };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.EndDate);
+    }
+
     private static CreateLeaveRequestRequest ValidRequest() =>
         new(LeaveType.Vacation, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 11), "Family trip");
 }
