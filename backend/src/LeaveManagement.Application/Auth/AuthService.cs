@@ -57,7 +57,12 @@ public sealed class AuthService : IAuthService
 
         var user = await _userRepository.GetByEmailAsync(request.Email, ct);
 
-        return new AuthResponse(_tokenGenerator.Generate(user!));
+        if (user is null)
+        {
+            throw new InvalidCredentialsException();
+        }
+
+        return new AuthResponse(_tokenGenerator.Generate(user));
     }
 
     public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
