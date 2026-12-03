@@ -147,6 +147,29 @@ public class LeaveRequestServiceTests
         result.StartDate.ShouldBe(Dec(7));
     }
 
+    [Fact]
+    public async Task GetById_WhenRequestDoesNotExist_ShouldThrowNotFoundException()
+    {
+        // Act
+        var act = () => _sut.GetByIdAsync(UserId, Guid.NewGuid(), Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<NotFoundException>();
+    }
+
+    [Fact]
+    public async Task GetById_WhenRequestBelongsToAnotherUser_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        var someoneElses = StubExisting(Pending(LeaveType.Vacation, Dec(7), Dec(11), OtherUserId));
+
+        // Act
+        var act = () => _sut.GetByIdAsync(UserId, someoneElses.Id, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<NotFoundException>();
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
