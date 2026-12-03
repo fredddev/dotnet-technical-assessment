@@ -18,8 +18,11 @@ public sealed class TaskManagementApiFactory : WebApplicationFactory<Program>
 
     public bool WithSigningKey { get; init; } = true;
 
+    // Frozen at the real current time: JwtBearer validates token lifetimes against the real clock,
+    // so a token issued at a fixed past date would already be expired.
+    // Whole seconds, because JWT times have no fractions.
     internal FixedTimeProvider Time { get; } =
-        new(new DateTimeOffset(2026, 6, 15, 10, 0, 0, TimeSpan.Zero));
+        new(DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
