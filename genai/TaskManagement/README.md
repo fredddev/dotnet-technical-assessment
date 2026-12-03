@@ -20,11 +20,13 @@ Each user signs in, gets a JWT and manages **their own** tasks (create, list, up
 
 ### Where the prompts are
 
-Every prompt I used is in [`docs/prompts/`](docs/prompts/), one file per story, in the order I sent them. Each file has:
+Every prompt I used is in [`docs/prompts/`](docs/prompts/), one file per prompt, named `P<epic>.<n>-<story>.md` so they sort in the order I sent them (for example [`P0.1-solution-and-claude-md.md`](docs/prompts/P0.1-solution-and-claude-md.md)). Each file has:
 
-- the prompt as I wrote it,
-- the plan Claude proposed and what I changed before approving it,
-- the corrections I made during the session and why.
+- **Story:** the story the prompt belongs to,
+- **Prompt:** the prompt as I wrote it,
+- **Technique:** the practice it applies (project memory, plan mode, TDD…),
+- **Claude's response:** what Claude produced,
+- **My decision:** what I accepted, changed or rejected, and why.
 
 The project's standing instructions (the "permanent prompts") are in [`CLAUDE.md`](CLAUDE.md), [`.claude/commands/story.md`](.claude/commands/story.md) and [`.claude/agents/code-reviewer.md`](.claude/agents/code-reviewer.md). The stories they refer to are in [`docs/STORIES.md`](docs/STORIES.md).
 
@@ -40,7 +42,7 @@ genai/TaskManagement/
 │   └── agents/code-reviewer.md  independent reviewer, with no prior context
 ├── docs/
 │   ├── STORIES.md               epics and stories with acceptance criteria
-│   └── prompts/                 every prompt used, one file per story
+│   └── prompts/                 every prompt used, one file per prompt
 ├── src/TaskManagement.Api/
 └── tests/TaskManagement.Api.Tests/
 ```
