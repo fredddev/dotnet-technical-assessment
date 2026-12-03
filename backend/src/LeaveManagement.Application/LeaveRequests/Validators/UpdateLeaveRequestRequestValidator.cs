@@ -7,5 +7,9 @@ public sealed class UpdateLeaveRequestRequestValidator : AbstractValidator<Updat
 {
     public UpdateLeaveRequestRequestValidator()
     {
+        RuleFor(x => x.Type).IsInEnum();
+        RuleFor(x => x.StartDate).NotEmpty();
+        RuleFor(x => x.EndDate).NotEmpty();
+        RuleFor(x => x.Reason).MaximumLength(500);
     }
 }
