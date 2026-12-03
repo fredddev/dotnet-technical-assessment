@@ -70,6 +70,9 @@ public sealed class LeaveRequestsController : ControllerBase
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public Task<IActionResult> Cancel(Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
+    {
+        await _service.CancelAsync(User.GetUserId(), id, ct);
+        return NoContent();
+    }
 }
