@@ -86,9 +86,15 @@ public sealed class LeaveRequestService : ILeaveRequestService
         await _updateValidator.ValidateAndThrowAsync(request, ct);
 
         var leaveRequest = await _repository.GetByIdAsync(id, ct);
+
+        if (leaveRequest is null || leaveRequest.UserId != userId)
+        {
+            throw new NotFoundException($"Leave request {id} was not found.");
+        }
+
         var period = new DateRange(request.StartDate, request.EndDate);
 
-        leaveRequest!.Update(request.Type, period, request.Reason, Today());
+        leaveRequest.Update(request.Type, period, request.Reason, Today());
 
         await _repository.UpdateAsync(leaveRequest, ct);
     }
