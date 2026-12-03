@@ -99,6 +99,21 @@ public class AuthServiceTests
         await act.ShouldThrowAsync<ConflictException>();
     }
 
+    // ---------- Login ----------
+
+    [Fact]
+    public async Task Login_WithInvalidRequest_ShouldThrowValidationException()
+    {
+        // Arrange
+        var request = new LoginRequest(string.Empty, string.Empty);
+
+        // Act
+        var act = () => _sut.LoginAsync(request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<ValidationException>();
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
