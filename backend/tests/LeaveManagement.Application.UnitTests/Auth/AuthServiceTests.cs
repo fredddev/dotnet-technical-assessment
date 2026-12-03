@@ -57,6 +57,20 @@ public class AuthServiceTests
         await _users.DidNotReceive().AddAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Register_WithValidRequest_ShouldStoreHashedPasswordAndReturnUser()
+    {
+        // Act
+        var result = await _sut.RegisterAsync(ValidRegisterRequest(), Ct);
+
+        // Assert
+        result.FullName.ShouldBe(FullName);
+        result.Email.ShouldBe(Email);
+        await _users.Received(1).AddAsync(
+            Arg.Is<User>(u => u.Id == result.Id && u.PasswordHash == PasswordHash),
+            Ct);
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
