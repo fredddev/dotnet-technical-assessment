@@ -81,8 +81,15 @@ public sealed class LeaveRequestService : ILeaveRequestService
     public Task<LeaveBalanceDto> GetBalanceAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
 
-    public Task UpdateAsync(Guid userId, Guid id, UpdateLeaveRequestRequest request, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task UpdateAsync(Guid userId, Guid id, UpdateLeaveRequestRequest request, CancellationToken ct)
+    {
+        var leaveRequest = await _repository.GetByIdAsync(id, ct);
+        var period = new DateRange(request.StartDate, request.EndDate);
+
+        leaveRequest!.Update(request.Type, period, request.Reason, Today());
+
+        await _repository.UpdateAsync(leaveRequest, ct);
+    }
 
     public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
         throw new NotImplementedException();
