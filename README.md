@@ -149,7 +149,7 @@ Instead of steps 2 and 3, you can start both APIs with a single F5:
 
 | IDE | How |
 |---|---|
-| **Visual Studio 2022** (17.9 or later) | Open `backend/LeaveManagement.slnx`, pick **Auth + Leaves APIs** in the startup dropdown next to the Start button, and press F5. The profile is in [`backend/LeaveManagement.slnLaunch`](backend/LeaveManagement.slnLaunch). |
+| **Visual Studio 2022** (17.9 or later) | Open `backend/LeaveManagement.slnx`, pick **Auth + Leaves APIs** in the startup dropdown next to the Start button, and press F5. The browser opens the Scalar API docs of each API. The profile is in [`backend/LeaveManagement.slnLaunch`](backend/LeaveManagement.slnLaunch). |
 | **VS Code** (with the C# Dev Kit extension) | Open the repository folder, go to *Run and Debug*, pick **Backend: Auth + Leaves APIs** (or **Full stack: APIs + Angular** to start the frontend too), and press F5. The backend is built once before launching. The configuration is in [`.vscode/launch.json`](.vscode/launch.json). |
 | **Rider** | Create a *Compound* run configuration with the `http` profiles of both API projects. |
 
