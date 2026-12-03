@@ -1,19 +1,25 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { LeaveBalance, LeaveRequest, LeaveRequestInput, LeaveStatus } from './leave-request.models';
 
+const BASE_URL = '/api/leave-requests';
+
 @Injectable({ providedIn: 'root' })
 export class LeaveRequestsService {
-  list(_status?: LeaveStatus | null): Observable<LeaveRequest[]> {
-    throw new Error('Not implemented');
+  private readonly http = inject(HttpClient);
+
+  list(status?: LeaveStatus | null): Observable<LeaveRequest[]> {
+    const params = status ? new HttpParams().set('status', status) : undefined;
+    return this.http.get<LeaveRequest[]>(BASE_URL, { params });
   }
 
-  getById(_id: string): Observable<LeaveRequest> {
-    throw new Error('Not implemented');
+  getById(id: string): Observable<LeaveRequest> {
+    return this.http.get<LeaveRequest>(`${BASE_URL}/${id}`);
   }
 
   getBalance(): Observable<LeaveBalance> {
-    throw new Error('Not implemented');
+    return this.http.get<LeaveBalance>(`${BASE_URL}/balance`);
   }
 
   create(_input: LeaveRequestInput): Observable<LeaveRequest> {
