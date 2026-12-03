@@ -86,8 +86,14 @@ public sealed class LeaveRequestService : ILeaveRequestService
         await _repository.UpdateAsync(leaveRequest, ct);
     }
 
-    public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task CancelAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var leaveRequest = await _repository.GetByIdAsync(id, ct);
+
+        leaveRequest!.Cancel();
+
+        await _repository.UpdateAsync(leaveRequest, ct);
+    }
 
     private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
 
