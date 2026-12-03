@@ -41,6 +41,13 @@ public sealed class LeaveRequestService : ILeaveRequestService
         var period = new DateRange(request.StartDate, request.EndDate);
         var leaveRequest = LeaveRequest.Create(userId, request.Type, period, request.Reason, Today());
 
+        var active = await _repository.ListActiveByUserAsync(userId, ct);
+
+        if (active.Any(r => r.Period.Overlaps(period)))
+        {
+            throw new BusinessRuleException("The leave request overlaps another active request.");
+        }
+
         await _repository.AddAsync(leaveRequest, ct);
 
         return leaveRequest.ToDto();
