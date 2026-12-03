@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using LeaveManagement.Application.Auth.Dtos;
 using Shouldly;
@@ -76,5 +77,36 @@ public class AuthApiTests : IClassFixture<AuthApiFactory>
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
         response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task Me_WithoutToken_ShouldReturn401()
+    {
+        // Act
+        var response = await _client.GetAsync("/api/users/me", Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task Me_WithToken_ShouldReturn200()
+    {
+        // Arrange
+        var email = UniqueEmail();
+        await RegisterAsync(email);
+        var auth = await (await LoginAsync(email)).Content.ReadFromJsonAsync<AuthResponse>(Ct);
+
+        using var request = new HttpRequestMessage(HttpMethod.Get, "/api/users/me");
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", auth!.AccessToken);
+
+        // Act
+        var response = await _client.SendAsync(request, Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var user = await response.Content.ReadFromJsonAsync<UserDto>(Ct);
+        user!.Email.ShouldBe(email);
     }
 }
