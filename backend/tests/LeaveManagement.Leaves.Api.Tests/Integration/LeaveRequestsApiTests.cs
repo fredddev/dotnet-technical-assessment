@@ -90,4 +90,59 @@ public class LeaveRequestsApiTests : IClassFixture<LeavesApiFactory>
         var cancelled = await client.GetFromJsonAsync<LeaveRequestDto>($"{BaseUrl}/{created.Id}", Json, Ct);
         cancelled!.Status.ShouldBe(LeaveStatus.Cancelled);
     }
+
+    [Fact]
+    public async Task List_WithoutToken_ShouldReturn401()
+    {
+        // Arrange
+        var anonymousClient = _factory.CreateClient();
+
+        // Act
+        var response = await anonymousClient.GetAsync(BaseUrl, Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task Create_OverlappingRequest_ShouldReturn422()
+    {
+        // Arrange
+        var client = await _factory.CreateAuthenticatedClientAsync(Ct);
+        await client.PostAsJsonAsync(BaseUrl, VacationRequest(), Json, Ct);
+
+        // Act: same dates again
+        var response = await client.PostAsJsonAsync(BaseUrl, VacationRequest(), Json, Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.UnprocessableEntity);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task OtherUser_ShouldNotSeeOrCancelTheRequest()
+    {
+        // Arrange
+        var owner = await _factory.CreateAuthenticatedClientAsync(Ct);
+        var intruder = await _factory.CreateAuthenticatedClientAsync(Ct);
+
+        var createResponse = await owner.PostAsJsonAsync(BaseUrl, VacationRequest(), Json, Ct);
+        var created = await createResponse.Content.ReadFromJsonAsync<LeaveRequestDto>(Json, Ct);
+        var url = $"{BaseUrl}/{created!.Id}";
+
+        // Act
+        var getResponse = await intruder.GetAsync(url, Ct);
+        var cancelResponse = await intruder.DeleteAsync(url, Ct);
+        var intruderList = await intruder.GetFromJsonAsync<List<LeaveRequestDto>>(BaseUrl, Json, Ct);
+
+        // Assert
+        getResponse.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        cancelResponse.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        intruderList!.ShouldBeEmpty();
+
+        // The owner's request is untouched.
+        var stillThere = await owner.GetFromJsonAsync<LeaveRequestDto>(url, Json, Ct);
+        stillThere!.Status.ShouldBe(LeaveStatus.Pending);
+    }
 }
