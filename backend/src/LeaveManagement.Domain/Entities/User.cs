@@ -18,5 +18,5 @@ public sealed class User : BaseEntity
     public string PasswordHash { get; private set; }
 
     public static User Create(string email, string fullName, string passwordHash) =>
-        throw new NotImplementedException();
+        new(email, fullName, passwordHash);
 }
