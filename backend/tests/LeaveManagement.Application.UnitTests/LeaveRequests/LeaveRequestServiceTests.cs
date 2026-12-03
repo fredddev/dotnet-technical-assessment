@@ -283,6 +283,20 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).UpdateAsync(existing, Ct);
     }
 
+    [Fact]
+    public async Task Cancel_WhenRequestBelongsToAnotherUser_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        var someoneElses = StubExisting(Pending(LeaveType.Vacation, Dec(7), Dec(11), OtherUserId));
+
+        // Act
+        var act = () => _sut.CancelAsync(UserId, someoneElses.Id, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<NotFoundException>();
+        someoneElses.Status.ShouldBe(LeaveStatus.Pending);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
