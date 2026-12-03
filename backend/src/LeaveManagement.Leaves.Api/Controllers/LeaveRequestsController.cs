@@ -60,8 +60,11 @@ public sealed class LeaveRequestsController : ControllerBase
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public Task<IActionResult> Update(Guid id, UpdateLeaveRequestRequest request, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<IActionResult> Update(Guid id, UpdateLeaveRequestRequest request, CancellationToken ct)
+    {
+        await _service.UpdateAsync(User.GetUserId(), id, request, ct);
+        return NoContent();
+    }
 
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
