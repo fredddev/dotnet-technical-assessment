@@ -1,5 +1,6 @@
 using FluentValidation;
 using LeaveManagement.Application.Auth.Dtos;
+using LeaveManagement.Application.Auth.Mappings;
 using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Application.Common.Interfaces;
 using LeaveManagement.Domain.Entities;
@@ -36,7 +37,11 @@ public sealed class AuthService : IAuthService
     {
         await _registerValidator.ValidateAndThrowAsync(request, ct);
 
-        throw new NotImplementedException();
+        var user = User.Create(request.Email, request.FullName, _passwordHasher.Hash(request.Password));
+
+        await _userRepository.AddAsync(user, ct);
+
+        return user.ToDto();
     }
 
     public Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct) =>
