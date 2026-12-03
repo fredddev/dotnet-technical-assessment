@@ -102,4 +102,19 @@ public class LeaveRequestsControllerTests
         ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
         ok.Value.ShouldBe(balance);
     }
+
+    [Fact]
+    public async Task Update_WithValidRequest_ShouldReturn204AndUpdateForTheUser()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+        var request = new UpdateLeaveRequestRequest(LeaveType.Personal, new DateOnly(2027, 4, 1), new DateOnly(2027, 4, 1), null);
+
+        // Act
+        var result = await _sut.Update(id, request, Ct);
+
+        // Assert
+        result.ShouldBeOfType<NoContentResult>().StatusCode.ShouldBe(StatusCodes.Status204NoContent);
+        await _service.Received(1).UpdateAsync(_userId, id, request, Arg.Any<CancellationToken>());
+    }
 }
