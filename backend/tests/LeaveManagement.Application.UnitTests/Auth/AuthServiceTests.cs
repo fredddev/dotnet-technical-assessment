@@ -170,6 +170,22 @@ public class AuthServiceTests
         result.ShouldBe(new AuthResponse(Token));
     }
 
+    // ---------- GetUser ----------
+
+    [Fact]
+    public async Task GetUser_ShouldReturnUserDto()
+    {
+        // Arrange
+        var user = User.Create(Email, FullName, PasswordHash);
+        _users.GetByIdAsync(user.Id, Arg.Any<CancellationToken>()).Returns(user);
+
+        // Act
+        var result = await _sut.GetUserAsync(user.Id, Ct);
+
+        // Assert
+        result.ShouldBe(new UserDto(user.Id, FullName, Email));
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
