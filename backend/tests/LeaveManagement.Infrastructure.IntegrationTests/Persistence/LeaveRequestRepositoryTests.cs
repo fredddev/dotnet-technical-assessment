@@ -46,4 +46,27 @@ public class LeaveRequestRepositoryTests : SqliteTestBase
         result.Reason.ShouldBe("Family trip");
         result.Status.ShouldBe(LeaveStatus.Pending);
     }
+
+    [Fact]
+    public async Task AddAsync_ShouldStoreTypeAndStatusAsText()
+    {
+        // Arrange
+        var period = new DateRange(new DateOnly(2026, 12, 14), new DateOnly(2026, 12, 18));
+        var leaveRequest = LeaveRequest.Create(_owner.Id, LeaveType.Vacation, period, null, Today);
+        await using var context = CreateContext();
+
+        // Act
+        await new LeaveRequestRepository(context).AddAsync(leaveRequest, Ct);
+
+        // Assert
+        var type = await context.Database
+            .SqlQuery<string>($"SELECT type AS \"Value\" FROM leave_requests")
+            .SingleAsync(Ct);
+        var status = await context.Database
+            .SqlQuery<string>($"SELECT status AS \"Value\" FROM leave_requests")
+            .SingleAsync(Ct);
+
+        type.ShouldBe("Vacation");
+        status.ShouldBe("Pending");
+    }
 }
