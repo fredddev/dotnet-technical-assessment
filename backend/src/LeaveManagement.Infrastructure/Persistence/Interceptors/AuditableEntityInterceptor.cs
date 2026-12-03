@@ -41,9 +41,9 @@ public sealed class AuditableEntityInterceptor : SaveChangesInterceptor
             if (entry.State is EntityState.Added)
             {
                 entry.Property(e => e.CreatedAt).CurrentValue = now;
-                entry.Property(e => e.UpdatedAt).CurrentValue = now;
             }
-            else if (entry.State is EntityState.Modified)
+
+            if (entry.State is EntityState.Added or EntityState.Modified)
             {
                 entry.Property(e => e.UpdatedAt).CurrentValue = now;
             }
