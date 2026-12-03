@@ -251,6 +251,22 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).UpdateAsync(existing, Ct);
     }
 
+    [Fact]
+    public async Task Update_WhenVacationExceedsBalance_ShouldThrowBusinessRuleException()
+    {
+        // Arrange
+        var existing = StubExisting(Pending(LeaveType.Vacation, Dec(28), Dec(29)));
+        StubActiveRequests([.. ThirteenDaysOfVacation(), existing]);
+        var request = new UpdateLeaveRequestRequest(LeaveType.Vacation, Dec(28), Dec(30), null); // 3 business days
+
+        // Act
+        var act = () => _sut.UpdateAsync(UserId, existing.Id, request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<BusinessRuleException>();
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
