@@ -16,8 +16,8 @@ internal sealed class LeaveRequestConfiguration : IEntityTypeConfiguration<Leave
         builder.Property(r => r.UserId).HasColumnName("user_id");
         builder.HasOne<User>().WithMany().HasForeignKey(r => r.UserId);
 
-        builder.Property(r => r.Type).HasColumnName("type");
-        builder.Property(r => r.Status).HasColumnName("status");
+        builder.Property(r => r.Type).HasColumnName("type").HasConversion<string>().HasMaxLength(20);
+        builder.Property(r => r.Status).HasColumnName("status").HasConversion<string>().HasMaxLength(20);
         builder.Property(r => r.Reason).HasColumnName("reason").HasMaxLength(500);
 
         builder.ComplexProperty(r => r.Period, period =>
