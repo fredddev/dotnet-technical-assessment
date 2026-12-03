@@ -90,7 +90,12 @@ public sealed class LeaveRequestService : ILeaveRequestService
     {
         var leaveRequest = await _repository.GetByIdAsync(id, ct);
 
-        leaveRequest!.Cancel();
+        if (leaveRequest is null || leaveRequest.UserId != userId)
+        {
+            throw new NotFoundException($"Leave request {id} was not found.");
+        }
+
+        leaveRequest.Cancel();
 
         await _repository.UpdateAsync(leaveRequest, ct);
     }
