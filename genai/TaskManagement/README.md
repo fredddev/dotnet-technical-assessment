@@ -20,7 +20,7 @@ Each user signs in, gets a JWT and manages **their own** tasks (create, list, up
 
 ### Where the prompts are
 
-Every prompt I used is in [`docs/prompts/`](docs/prompts/), one file per prompt, named `P<epic>.<n>-<story>.md` so they sort in the order I sent them (for example [`P0.1-solution-and-claude-md.md`](docs/prompts/P0.1-solution-and-claude-md.md)). Each file has:
+Every prompt I used is in [`docs/prompts/`](docs/prompts/), one file per prompt, named `P<epic>.<n>-<what-the-prompt-does>.md` so they sort in the order I sent them (for example [`P0.1-generate-claude-md.md`](docs/prompts/P0.1-generate-claude-md.md)). Each file has:
 
 - **Story:** the story the prompt belongs to,
 - **Prompt:** the prompt as I wrote it,
