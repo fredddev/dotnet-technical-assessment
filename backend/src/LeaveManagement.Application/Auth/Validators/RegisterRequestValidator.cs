@@ -7,5 +7,6 @@ public sealed class RegisterRequestValidator : AbstractValidator<RegisterRequest
 {
     public RegisterRequestValidator()
     {
+        RuleFor(x => x.Email).NotEmpty().EmailAddress().MaximumLength(256);
     }
 }
