@@ -14,7 +14,7 @@ public sealed class UserRepository : IUserRepository
     }
 
     public Task<bool> ExistsByEmailAsync(string email, CancellationToken ct) =>
-        throw new NotImplementedException();
+        _context.Users.AnyAsync(u => u.Email == email, ct);
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct) =>
         _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email, ct);
