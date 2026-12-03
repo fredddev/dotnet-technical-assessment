@@ -17,7 +17,7 @@ public sealed class UserRepository : IUserRepository
         throw new NotImplementedException();
 
     public Task<User?> GetByEmailAsync(string email, CancellationToken ct) =>
-        throw new NotImplementedException();
+        _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Email == email, ct);
 
     public Task<User?> GetByIdAsync(Guid id, CancellationToken ct) =>
         _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Id == id, ct);
