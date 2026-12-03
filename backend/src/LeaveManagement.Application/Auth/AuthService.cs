@@ -57,7 +57,7 @@ public sealed class AuthService : IAuthService
 
         var user = await _userRepository.GetByEmailAsync(request.Email, ct);
 
-        if (user is null)
+        if (user is null || !_passwordHasher.Verify(user.PasswordHash, request.Password))
         {
             throw new InvalidCredentialsException();
         }
