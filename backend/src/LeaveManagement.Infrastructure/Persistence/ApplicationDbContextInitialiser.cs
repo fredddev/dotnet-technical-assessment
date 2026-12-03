@@ -1,5 +1,7 @@
 using LeaveManagement.Application.Common.Interfaces;
 using LeaveManagement.Domain.Entities;
+using LeaveManagement.Domain.Enums;
+using LeaveManagement.Domain.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -35,6 +37,34 @@ public sealed class ApplicationDbContextInitialiser
         var sam = User.Create("sam@leavemanagement.dev", "Sam Rivera", _passwordHasher.Hash(DemoPassword));
         _context.Users.AddRange(alex, sam);
 
+        var today = DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
+
+        AddLeaveRequest(alex.Id, LeaveType.Vacation, today.AddDays(14), today.AddDays(18), "Family trip", today, LeaveStatus.Pending);
+        AddLeaveRequest(alex.Id, LeaveType.Vacation, today.AddDays(35), today.AddDays(37), "Winter break", today, LeaveStatus.Approved);
+        AddLeaveRequest(alex.Id, LeaveType.Personal, today.AddDays(7), today.AddDays(7), "Moving day", today, LeaveStatus.Rejected);
+        AddLeaveRequest(alex.Id, LeaveType.Sick, today.AddDays(3), today.AddDays(3), "Doctor appointment", today, LeaveStatus.Cancelled);
+        AddLeaveRequest(sam.Id, LeaveType.Sick, today.AddDays(-10), today.AddDays(-9), "Flu", today, LeaveStatus.Approved);
+        AddLeaveRequest(sam.Id, LeaveType.Personal, today.AddDays(21), today.AddDays(21), "Bank errands", today, LeaveStatus.Pending);
+
         await _context.SaveChangesAsync(ct);
+
+        _logger.LogInformation("Seeded demo users and leave requests");
+    }
+
+    private void AddLeaveRequest(
+        Guid userId, LeaveType type, DateOnly start, DateOnly end, string reason, DateOnly today, LeaveStatus status)
+    {
+        var leaveRequest = LeaveRequest.Create(userId, type, new DateRange(start, end), reason, today);
+        _context.LeaveRequests.Add(leaveRequest);
+
+        if (status is LeaveStatus.Cancelled)
+        {
+            leaveRequest.Cancel();
+        }
+        else if (status is not LeaveStatus.Pending)
+        {
+            // Approved and Rejected have no domain method: the approval workflow is out of scope.
+            _context.Entry(leaveRequest).Property(r => r.Status).CurrentValue = status;
+        }
     }
 }
