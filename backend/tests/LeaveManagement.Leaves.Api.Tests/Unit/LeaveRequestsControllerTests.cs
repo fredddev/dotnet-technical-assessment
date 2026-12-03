@@ -86,4 +86,20 @@ public class LeaveRequestsControllerTests
         ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
         ok.Value.ShouldBe(leaveRequests);
     }
+
+    [Fact]
+    public async Task GetBalance_ShouldReturn200WithTheUsersBalance()
+    {
+        // Arrange
+        var balance = new LeaveBalanceDto(2027, 15, 5, 10);
+        _service.GetBalanceAsync(_userId, Arg.Any<CancellationToken>()).Returns(balance);
+
+        // Act
+        var result = await _sut.GetBalance(Ct);
+
+        // Assert
+        var ok = result.Result.ShouldBeOfType<OkObjectResult>();
+        ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        ok.Value.ShouldBe(balance);
+    }
 }
