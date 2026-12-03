@@ -42,6 +42,9 @@ public sealed class LeaveRequestRepository : ILeaveRequestRepository
         await _context.SaveChangesAsync(ct);
     }
 
-    public Task UpdateAsync(LeaveRequest leaveRequest, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task UpdateAsync(LeaveRequest leaveRequest, CancellationToken ct)
+    {
+        _context.LeaveRequests.Update(leaveRequest);
+        await _context.SaveChangesAsync(ct);
+    }
 }
