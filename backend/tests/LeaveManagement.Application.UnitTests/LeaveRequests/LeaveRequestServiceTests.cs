@@ -170,6 +170,25 @@ public class LeaveRequestServiceTests
         await act.ShouldThrowAsync<NotFoundException>();
     }
 
+    // ---------- Update ----------
+
+    [Fact]
+    public async Task Update_WithValidRequest_ShouldUpdateAndPersist()
+    {
+        // Arrange
+        var existing = StubExisting(Pending(LeaveType.Vacation, Dec(7), Dec(11)));
+        var request = new UpdateLeaveRequestRequest(LeaveType.Personal, Dec(14), Dec(15), "Moving house");
+
+        // Act
+        await _sut.UpdateAsync(UserId, existing.Id, request, Ct);
+
+        // Assert
+        existing.Type.ShouldBe(LeaveType.Personal);
+        existing.Period.ShouldBe(new DateRange(Dec(14), Dec(15)));
+        existing.Reason.ShouldBe("Moving house");
+        await _repository.Received(1).UpdateAsync(existing, Ct);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
