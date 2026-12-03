@@ -63,8 +63,12 @@ public sealed class LeaveRequestService : ILeaveRequestService
         return leaveRequest.ToDto();
     }
 
-    public Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var leaveRequest = await _repository.GetByIdAsync(id, ct);
+
+        return leaveRequest!.ToDto();
+    }
 
     public Task<IReadOnlyList<LeaveRequestDto>> ListAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
         throw new NotImplementedException();
