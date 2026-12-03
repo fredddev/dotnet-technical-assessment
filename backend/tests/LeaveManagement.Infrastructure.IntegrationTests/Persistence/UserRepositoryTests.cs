@@ -62,6 +62,21 @@ public class UserRepositoryTests : SqliteTestBase
         result.ShouldBe(expected);
     }
 
+    [Fact]
+    public async Task AddAsync_WhenEmailAlreadyExists_ShouldThrowDbUpdateException()
+    {
+        // Arrange
+        await AddUserAsync(Email);
+        var duplicate = User.Create(Email, "Another Ana", "another-hash");
+        await using var context = CreateContext();
+
+        // Act
+        var act = () => new UserRepository(context).AddAsync(duplicate, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<DbUpdateException>();
+    }
+
     // ---------- Helpers ----------
 
     private async Task<User> AddUserAsync(string email)
