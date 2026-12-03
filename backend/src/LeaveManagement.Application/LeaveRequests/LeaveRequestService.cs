@@ -67,7 +67,12 @@ public sealed class LeaveRequestService : ILeaveRequestService
     {
         var leaveRequest = await _repository.GetByIdAsync(id, ct);
 
-        return leaveRequest!.ToDto();
+        if (leaveRequest is null || leaveRequest.UserId != userId)
+        {
+            throw new NotFoundException($"Leave request {id} was not found.");
+        }
+
+        return leaveRequest.ToDto();
     }
 
     public Task<IReadOnlyList<LeaveRequestDto>> ListAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
