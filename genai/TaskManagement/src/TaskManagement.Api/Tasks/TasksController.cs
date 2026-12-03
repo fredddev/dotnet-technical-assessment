@@ -33,4 +33,16 @@ public sealed class TasksController(TaskService taskService) : ControllerBase
 
         return Ok(task);
     }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Update(int id, UpdateTaskRequest request, CancellationToken cancellationToken)
+    {
+        var updated = await taskService.UpdateAsync(User.GetUserId(), id, request, cancellationToken);
+        if (!updated)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Task not found.");
+        }
+
+        return NoContent();
+    }
 }
