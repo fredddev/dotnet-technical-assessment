@@ -66,8 +66,12 @@ public sealed class AuthService : IAuthService
         return new AuthResponse(_tokenGenerator.Generate(user));
     }
 
-    public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct)
+    {
+        var user = await _userRepository.GetByIdAsync(userId, ct);
+
+        return user!.ToDto();
+    }
 
     private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 }
