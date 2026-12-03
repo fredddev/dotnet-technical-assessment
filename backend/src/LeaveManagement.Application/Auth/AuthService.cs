@@ -37,6 +37,11 @@ public sealed class AuthService : IAuthService
     {
         await _registerValidator.ValidateAndThrowAsync(request, ct);
 
+        if (await _userRepository.ExistsByEmailAsync(request.Email, ct))
+        {
+            throw new ConflictException("The email is already registered.");
+        }
+
         var user = User.Create(request.Email, request.FullName, _passwordHasher.Hash(request.Password));
 
         await _userRepository.AddAsync(user, ct);
