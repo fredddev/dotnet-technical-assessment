@@ -62,8 +62,14 @@ public sealed class LeaveRequestService : ILeaveRequestService
         return [.. leaveRequests.Select(r => r.ToDto())];
     }
 
-    public Task<LeaveBalanceDto> GetBalanceAsync(Guid userId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<LeaveBalanceDto> GetBalanceAsync(Guid userId, CancellationToken ct)
+    {
+        var year = Today().Year;
+        var active = await _repository.ListActiveByUserAsync(userId, ct);
+        var used = VacationPolicy.UsedDays(active, year);
+
+        return new LeaveBalanceDto(year, VacationPolicy.AnnualBusinessDays, used, VacationPolicy.AnnualBusinessDays - used);
+    }
 
     public async Task UpdateAsync(Guid userId, Guid id, UpdateLeaveRequestRequest request, CancellationToken ct)
     {
