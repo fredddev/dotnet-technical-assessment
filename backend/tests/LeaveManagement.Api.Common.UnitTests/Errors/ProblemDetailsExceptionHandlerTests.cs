@@ -1,7 +1,10 @@
+using FluentValidation;
+using FluentValidation.Results;
 using LeaveManagement.Api.Common.Errors;
 using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
 using NSubstitute;
 using Shouldly;
@@ -74,5 +77,27 @@ public class ProblemDetailsExceptionHandlerTests
         _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
         _written!.ProblemDetails.Status.ShouldBe(StatusCodes.Status401Unauthorized);
         _written.ProblemDetails.Detail.ShouldBe("Invalid email or password.");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_WithValidationException_ShouldReturn400WithFieldErrors()
+    {
+        // Arrange
+        var exception = new ValidationException(
+        [
+            new ValidationFailure("Email", "Email is required."),
+            new ValidationFailure("Email", "Email is not valid."),
+            new ValidationFailure("Password", "Password is required."),
+        ]);
+
+        // Act
+        await _sut.TryHandleAsync(_httpContext, exception, TestContext.Current.CancellationToken);
+
+        // Assert
+        _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status400BadRequest);
+        var problem = _written!.ProblemDetails.ShouldBeOfType<ValidationProblemDetails>();
+        problem.Status.ShouldBe(StatusCodes.Status400BadRequest);
+        problem.Errors["Email"].ShouldBe(new[] { "Email is required.", "Email is not valid." });
+        problem.Errors["Password"].ShouldBe(new[] { "Password is required." });
     }
 }
