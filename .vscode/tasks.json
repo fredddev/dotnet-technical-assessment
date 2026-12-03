@@ -1,0 +1,13 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build-backend",
+      "type": "process",
+      "command": "dotnet",
+      "args": ["build", "${workspaceFolder}/backend/LeaveManagement.slnx"],
+      "group": "build",
+      "problemMatcher": "$msCompile"
+    }
+  ]
+}

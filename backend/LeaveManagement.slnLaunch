@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Auth + Leaves APIs",
+    "Projects": [
+      {
+        "Path": "src\\LeaveManagement.Auth.Api\\LeaveManagement.Auth.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      },
+      {
+        "Path": "src\\LeaveManagement.Leaves.Api\\LeaveManagement.Leaves.Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http"
+      }
+    ]
+  }
+]

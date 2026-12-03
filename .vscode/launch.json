@@ -1,0 +1,52 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Auth.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/src/LeaveManagement.Auth.Api/bin/Debug/net10.0/LeaveManagement.Auth.Api.dll",
+      "cwd": "${workspaceFolder}/backend/src/LeaveManagement.Auth.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5117"
+      },
+      "console": "integratedTerminal",
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Leaves.Api",
+      "type": "coreclr",
+      "request": "launch",
+      "program": "${workspaceFolder}/backend/src/LeaveManagement.Leaves.Api/bin/Debug/net10.0/LeaveManagement.Leaves.Api.dll",
+      "cwd": "${workspaceFolder}/backend/src/LeaveManagement.Leaves.Api",
+      "env": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "ASPNETCORE_URLS": "http://localhost:5198"
+      },
+      "console": "integratedTerminal",
+      "presentation": { "hidden": true }
+    },
+    {
+      "name": "Frontend (ng serve)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm start",
+      "cwd": "${workspaceFolder}/frontend/leave-management-web"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Backend: Auth + Leaves APIs",
+      "configurations": ["Auth.Api", "Leaves.Api"],
+      "preLaunchTask": "build-backend",
+      "stopAll": true
+    },
+    {
+      "name": "Full stack: APIs + Angular",
+      "configurations": ["Auth.Api", "Leaves.Api", "Frontend (ng serve)"],
+      "preLaunchTask": "build-backend",
+      "stopAll": true
+    }
+  ]
+}
