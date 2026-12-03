@@ -22,8 +22,11 @@ public sealed class LeaveRequestsController : ControllerBase
 
     [HttpGet]
     [ProducesResponseType<IReadOnlyList<LeaveRequestDto>>(StatusCodes.Status200OK)]
-    public Task<ActionResult<IReadOnlyList<LeaveRequestDto>>> List([FromQuery] LeaveStatus? status, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<IReadOnlyList<LeaveRequestDto>>> List([FromQuery] LeaveStatus? status, CancellationToken ct)
+    {
+        var leaveRequests = await _service.ListAsync(User.GetUserId(), status, ct);
+        return Ok(leaveRequests);
+    }
 
     [HttpGet("{id:guid}")]
     [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status200OK)]
