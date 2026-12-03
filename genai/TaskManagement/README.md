@@ -106,6 +106,21 @@ The agent that writes the code has its own justifications in context, so the rev
 
 I classify each finding myself: **apply**, **reject (with a reason)** or **pending**. The reviewer can be wrong too.
 
+### 6. Prompt engineering techniques
+
+The classic techniques are in the project, applied through Claude Code's own features instead of written into each prompt:
+
+| Technique | Where it is applied |
+|---|---|
+| **Role prompting** | The [`code-reviewer`](.claude/agents/code-reviewer.md) agent has a specific role: an independent reviewer who did not write the code and judges only the diff, `CLAUDE.md` and the story. |
+| **Chain of thought** | Plan Mode and [`/story`](.claude/commands/story.md): Claude reasons through the change and writes a plan before any code, and I approve it. The reasoning is written down, so I can review it and correct it. |
+| **Semantic filtering** (constraining the output) | The *Scope* rules in [`CLAUDE.md`](CLAUDE.md) forbid unnecessary patterns by name (MediatR, AutoMapper, repositories over EF Core…). The reviewer must use a fixed report format and report only findings it can point to in the code. |
+
+What I chose not to do:
+
+- **No generic role** such as "You are a senior .NET developer". Concrete rules in `CLAUDE.md` (style, scope, workflow) guide the model better than a vague role.
+- **No "think step by step" in the prompts.** Plan Mode replaces it and leaves the reasoning in a plan I can review before any code is written.
+
 ---
 
 ## Validation, corrections and edge cases
