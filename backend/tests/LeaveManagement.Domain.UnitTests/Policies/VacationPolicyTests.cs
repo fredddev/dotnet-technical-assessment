@@ -84,6 +84,25 @@ public class VacationPolicyTests
         used.ShouldBe(5);
     }
 
+    [Fact]
+    public void UsedDays_WhenRequestCrossesYear_ShouldCountAllDaysInStartYear()
+    {
+        // Arrange
+        // Dec 28 (Mon) to Jan 5 (Tue): 4 business days in 2026 and 3 in 2027 (Jan 1 is a Friday).
+        LeaveRequest[] requests =
+        [
+            Request(LeaveType.Vacation, Dec(28), new DateOnly(2027, 1, 5)),
+        ];
+
+        // Act
+        var usedInStartYear = VacationPolicy.UsedDays(requests, 2026);
+        var usedInNextYear = VacationPolicy.UsedDays(requests, 2027);
+
+        // Assert
+        usedInStartYear.ShouldBe(7);
+        usedInNextYear.ShouldBe(0);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Request(LeaveType type, DateOnly start, DateOnly end) =>
