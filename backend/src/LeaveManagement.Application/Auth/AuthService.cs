@@ -37,7 +37,7 @@ public sealed class AuthService : IAuthService
     {
         await _registerValidator.ValidateAndThrowAsync(request, ct);
 
-        var email = request.Email.Trim().ToLowerInvariant();
+        var email = NormalizeEmail(request.Email);
 
         if (await _userRepository.ExistsByEmailAsync(email, ct))
         {
@@ -55,7 +55,7 @@ public sealed class AuthService : IAuthService
     {
         await _loginValidator.ValidateAndThrowAsync(request, ct);
 
-        var email = request.Email.Trim().ToLowerInvariant();
+        var email = NormalizeEmail(request.Email);
         var user = await _userRepository.GetByEmailAsync(email, ct);
 
         if (user is null || !_passwordHasher.Verify(user.PasswordHash, request.Password))
@@ -68,4 +68,6 @@ public sealed class AuthService : IAuthService
 
     public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
+
+    private static string NormalizeEmail(string email) => email.Trim().ToLowerInvariant();
 }
