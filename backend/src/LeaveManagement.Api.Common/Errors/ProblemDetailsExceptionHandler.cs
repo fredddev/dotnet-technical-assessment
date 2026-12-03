@@ -1,3 +1,4 @@
+using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http;
@@ -23,6 +24,9 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
     {
         ProblemDetails problemDetails = exception switch
         {
+            InvalidCredentialsException => Problem(StatusCodes.Status401Unauthorized, exception.Message),
+            NotFoundException => Problem(StatusCodes.Status404NotFound, exception.Message),
+            ConflictException => Problem(StatusCodes.Status409Conflict, exception.Message),
             BusinessRuleException => Problem(StatusCodes.Status422UnprocessableEntity, exception.Message),
             _ => throw new NotImplementedException(),
         };
