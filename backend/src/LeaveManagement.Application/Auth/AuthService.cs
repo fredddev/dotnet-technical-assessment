@@ -55,7 +55,8 @@ public sealed class AuthService : IAuthService
     {
         await _loginValidator.ValidateAndThrowAsync(request, ct);
 
-        var user = await _userRepository.GetByEmailAsync(request.Email, ct);
+        var email = request.Email.Trim().ToLowerInvariant();
+        var user = await _userRepository.GetByEmailAsync(email, ct);
 
         if (user is null || !_passwordHasher.Verify(user.PasswordHash, request.Password))
         {
