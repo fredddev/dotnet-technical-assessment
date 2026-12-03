@@ -156,6 +156,20 @@ public class AuthServiceTests
         _tokens.DidNotReceive().Generate(Arg.Any<User>());
     }
 
+    [Fact]
+    public async Task Login_WithDifferentCaseEmail_ShouldReturnToken()
+    {
+        // Arrange
+        StubExistingUser();
+        var request = new LoginRequest("  Ana@Example.COM ", Password);
+
+        // Act
+        var result = await _sut.LoginAsync(request, Ct);
+
+        // Assert
+        result.ShouldBe(new AuthResponse(Token));
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
