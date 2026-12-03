@@ -1,8 +1,10 @@
+using System.Text;
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Infrastructure.Identity;
 using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Shouldly;
 
 namespace LeaveManagement.Infrastructure.IntegrationTests.Identity;
@@ -46,6 +48,26 @@ public class JwtTokenGeneratorTests
 
         // Assert
         token.ValidTo.ShouldBe(_time.GetUtcNow().AddMinutes(60).UtcDateTime);
+    }
+
+    [Fact]
+    public async Task Generate_ShouldBeValidForTheConfiguredIssuerAudienceAndKey()
+    {
+        // Arrange
+        var parameters = new TokenValidationParameters
+        {
+            ValidIssuer = TestOptions.Issuer,
+            ValidAudience = TestOptions.Audience,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(TestOptions.Key)),
+            // The token is dated with the fake clock, so the real clock would see it as expired.
+            ValidateLifetime = false,
+        };
+
+        // Act
+        var result = await new JsonWebTokenHandler().ValidateTokenAsync(_sut.Generate(_user), parameters);
+
+        // Assert
+        result.IsValid.ShouldBeTrue();
     }
 
     // ---------- Helpers ----------
