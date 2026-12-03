@@ -16,6 +16,12 @@ public sealed class TasksController(TaskService taskService) : ControllerBase
         return CreatedAtAction(nameof(Get), new { id = task.Id }, task);
     }
 
+    [HttpGet]
+    public async Task<ActionResult<IReadOnlyList<TaskResponse>>> List(CancellationToken cancellationToken)
+    {
+        return Ok(await taskService.ListAsync(User.GetUserId(), cancellationToken));
+    }
+
     [HttpGet("{id:int}")]
     public async Task<ActionResult<TaskResponse>> Get(int id, CancellationToken cancellationToken)
     {

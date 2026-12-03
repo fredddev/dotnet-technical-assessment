@@ -20,6 +20,18 @@ public sealed class TaskService(TaskManagementDbContext db, TimeProvider timePro
         return TaskResponse.From(task);
     }
 
+    /// <summary>The user's tasks, in creation order.</summary>
+    public async Task<IReadOnlyList<TaskResponse>> ListAsync(int userId, CancellationToken cancellationToken)
+    {
+        var tasks = await db.Tasks
+            .AsNoTracking()
+            .Where(t => t.UserId == userId)
+            .OrderBy(t => t.Id)
+            .ToListAsync(cancellationToken);
+
+        return tasks.Select(TaskResponse.From).ToList();
+    }
+
     /// <summary>Returns the task only if it belongs to the user; otherwise null.</summary>
     public async Task<TaskResponse?> GetAsync(int userId, int id, CancellationToken cancellationToken)
     {
