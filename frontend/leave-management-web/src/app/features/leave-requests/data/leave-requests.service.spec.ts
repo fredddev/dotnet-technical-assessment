@@ -60,4 +60,31 @@ describe('LeaveRequestsService', () => {
 
     expect(result).toEqual({ year: 2027, allowed: 15, used: 5, remaining: 10 });
   });
+
+  const input: LeaveRequestInput = { type: 'Personal', startDate: '2027-04-01', endDate: '2027-04-01', reason: null };
+
+  it('should create with a post', () => {
+    let result: LeaveRequest | undefined;
+
+    service.create(input).subscribe((created) => (result = created));
+    const request = httpMock.expectOne({ method: 'POST', url: baseUrl });
+    request.flush(leaveRequest);
+
+    expect(request.request.body).toEqual(input);
+    expect(result).toEqual(leaveRequest);
+  });
+
+  it('should update with a put', () => {
+    service.update('a1', input).subscribe();
+
+    const request = httpMock.expectOne({ method: 'PUT', url: `${baseUrl}/a1` });
+    expect(request.request.body).toEqual(input);
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('should cancel with a delete', () => {
+    service.cancel('a1').subscribe();
+
+    httpMock.expectOne({ method: 'DELETE', url: `${baseUrl}/a1` }).flush(null, { status: 204, statusText: 'No Content' });
+  });
 });
