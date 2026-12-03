@@ -17,11 +17,17 @@ public sealed class LeaveRequestRepository : ILeaveRequestRepository
     public Task<LeaveRequest?> GetByIdAsync(Guid id, CancellationToken ct) =>
         _context.LeaveRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
 
-    public async Task<IReadOnlyList<LeaveRequest>> ListByUserAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
-        await _context.LeaveRequests
-            .AsNoTracking()
-            .Where(r => r.UserId == userId)
-            .ToListAsync(ct);
+    public async Task<IReadOnlyList<LeaveRequest>> ListByUserAsync(Guid userId, LeaveStatus? status, CancellationToken ct)
+    {
+        var query = _context.LeaveRequests.AsNoTracking().Where(r => r.UserId == userId);
+
+        if (status is not null)
+        {
+            query = query.Where(r => r.Status == status);
+        }
+
+        return await query.ToListAsync(ct);
+    }
 
     public Task<IReadOnlyList<LeaveRequest>> ListActiveByUserAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
