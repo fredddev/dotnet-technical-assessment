@@ -17,4 +17,14 @@ public class UserTests
         user.FullName.ShouldBe("Ana Torres");
         user.PasswordHash.ShouldBe("hashed-password");
     }
+
+    [Fact]
+    public void Create_ShouldNormalizeEmail()
+    {
+        // Act
+        var user = User.Create("  Ana@Example.COM ", "Ana Torres", "hashed-password");
+
+        // Assert
+        user.Email.ShouldBe("ana@example.com");
+    }
 }
