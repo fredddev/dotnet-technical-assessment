@@ -1,0 +1,80 @@
+using System.Net;
+using System.Net.Http.Json;
+using LeaveManagement.Application.Auth.Dtos;
+using Shouldly;
+
+namespace LeaveManagement.Auth.Api.Tests.Integration;
+
+public class AuthApiTests : IClassFixture<AuthApiFactory>
+{
+    private const string Password = "Secret123!";
+
+    private readonly HttpClient _client;
+
+    public AuthApiTests(AuthApiFactory factory)
+    {
+        _client = factory.CreateClient();
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // Every test registers its own user, so tests never depend on each other's data.
+    private static string UniqueEmail() => $"{Guid.NewGuid():N}@test.dev";
+
+    private Task<HttpResponseMessage> RegisterAsync(string email, string password = Password) =>
+        _client.PostAsJsonAsync("/api/auth/register", new RegisterRequest("Ana Lopez", email, password), Ct);
+
+    private Task<HttpResponseMessage> LoginAsync(string email, string password = Password) =>
+        _client.PostAsJsonAsync("/api/auth/login", new LoginRequest(email, password), Ct);
+
+    [Fact]
+    public async Task Register_ThenLogin_ShouldReturnToken()
+    {
+        // Arrange
+        var email = UniqueEmail();
+
+        // Act
+        var registerResponse = await RegisterAsync(email);
+        var loginResponse = await LoginAsync(email);
+
+        // Assert
+        registerResponse.StatusCode.ShouldBe(HttpStatusCode.Created);
+        registerResponse.Headers.Location!.AbsolutePath.ShouldBe("/api/users/me");
+        var user = await registerResponse.Content.ReadFromJsonAsync<UserDto>(Ct);
+        user!.Email.ShouldBe(email);
+
+        loginResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+        var auth = await loginResponse.Content.ReadFromJsonAsync<AuthResponse>(Ct);
+        auth!.AccessToken.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task Register_WithExistingEmail_ShouldReturn409()
+    {
+        // Arrange
+        var email = UniqueEmail();
+        await RegisterAsync(email);
+
+        // Act
+        var response = await RegisterAsync(email);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+
+    [Fact]
+    public async Task Login_WithWrongPassword_ShouldReturn401()
+    {
+        // Arrange
+        var email = UniqueEmail();
+        await RegisterAsync(email);
+
+        // Act
+        var response = await LoginAsync(email, "WrongPassword1!");
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
+        response.Content.Headers.ContentType!.MediaType.ShouldBe("application/problem+json");
+    }
+}
