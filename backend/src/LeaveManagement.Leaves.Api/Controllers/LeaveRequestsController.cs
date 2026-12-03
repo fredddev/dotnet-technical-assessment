@@ -28,8 +28,11 @@ public sealed class LeaveRequestsController : ControllerBase
     [HttpGet("{id:guid}")]
     [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
-    public Task<ActionResult<LeaveRequestDto>> GetById(Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<LeaveRequestDto>> GetById(Guid id, CancellationToken ct)
+    {
+        var leaveRequest = await _service.GetByIdAsync(User.GetUserId(), id, ct);
+        return Ok(leaveRequest);
+    }
 
     [HttpGet("balance")]
     [ProducesResponseType<LeaveBalanceDto>(StatusCodes.Status200OK)]
