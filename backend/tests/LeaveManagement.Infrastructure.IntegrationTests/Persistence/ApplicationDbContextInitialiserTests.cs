@@ -1,3 +1,4 @@
+using LeaveManagement.Domain.Enums;
 using LeaveManagement.Infrastructure.Identity;
 using LeaveManagement.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -22,6 +23,23 @@ public class ApplicationDbContextInitialiserTests : SqliteTestBase
 
         users.Select(u => u.Email).ShouldBe(["alex@leavemanagement.dev", "sam@leavemanagement.dev"]);
         users.ShouldAllBe(u => _hasher.Verify(u.PasswordHash, ApplicationDbContextInitialiser.DemoPassword));
+    }
+
+    [Fact]
+    public async Task SeedAsync_ShouldCreateLeaveRequestsInEveryStatusForBothUsers()
+    {
+        // Act
+        await RunSeedAsync();
+
+        // Assert
+        await using var context = CreateContext();
+        var statuses = await context.LeaveRequests.Select(r => r.Status).Distinct().ToListAsync(Ct);
+        var usersWithRequests = await context.LeaveRequests.Select(r => r.UserId).Distinct().CountAsync(Ct);
+
+        statuses.ShouldBe(
+            [LeaveStatus.Pending, LeaveStatus.Approved, LeaveStatus.Rejected, LeaveStatus.Cancelled],
+            ignoreOrder: true);
+        usersWithRequests.ShouldBe(2);
     }
 
     // ---------- Helpers ----------
