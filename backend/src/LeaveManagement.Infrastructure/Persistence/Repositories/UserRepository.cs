@@ -1,0 +1,27 @@
+using LeaveManagement.Application.Common.Interfaces;
+using LeaveManagement.Domain.Entities;
+using Microsoft.EntityFrameworkCore;
+
+namespace LeaveManagement.Infrastructure.Persistence.Repositories;
+
+public sealed class UserRepository : IUserRepository
+{
+    private readonly ApplicationDbContext _context;
+
+    public UserRepository(ApplicationDbContext context)
+    {
+        _context = context;
+    }
+
+    public Task<bool> ExistsByEmailAsync(string email, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<User?> GetByEmailAsync(string email, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<User?> GetByIdAsync(Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task AddAsync(User user, CancellationToken ct) =>
+        throw new NotImplementedException();
+}
