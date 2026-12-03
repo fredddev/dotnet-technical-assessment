@@ -38,5 +38,15 @@ public class LoginRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Password);
     }
 
+    [Fact]
+    public void Validate_WithValidRequest_ShouldNotHaveErrors()
+    {
+        // Act
+        var result = _validator.TestValidate(ValidRequest());
+
+        // Assert
+        result.ShouldNotHaveAnyValidationErrors();
+    }
+
     private static LoginRequest ValidRequest() => new("ana@example.com", "Secret123!");
 }

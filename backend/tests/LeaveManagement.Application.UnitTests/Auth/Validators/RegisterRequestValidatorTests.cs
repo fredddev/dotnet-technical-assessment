@@ -82,5 +82,15 @@ public class RegisterRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.FullName);
     }
 
+    [Fact]
+    public void Validate_WithValidRequest_ShouldNotHaveErrors()
+    {
+        // Act
+        var result = _validator.TestValidate(ValidRequest());
+
+        // Assert
+        result.ShouldNotHaveAnyValidationErrors();
+    }
+
     private static RegisterRequest ValidRequest() => new("Ana Torres", "ana@example.com", "Secret123!");
 }
