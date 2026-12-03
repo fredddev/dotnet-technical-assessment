@@ -186,6 +186,16 @@ public class AuthServiceTests
         result.ShouldBe(new UserDto(user.Id, FullName, Email));
     }
 
+    [Fact]
+    public async Task GetUser_WhenUserDoesNotExist_ShouldThrowNotFoundException()
+    {
+        // Act
+        var act = () => _sut.GetUserAsync(Guid.NewGuid(), Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<NotFoundException>();
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
