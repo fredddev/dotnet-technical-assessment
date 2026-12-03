@@ -141,6 +141,21 @@ public class AuthServiceTests
         _tokens.DidNotReceive().Generate(Arg.Any<User>());
     }
 
+    [Fact]
+    public async Task Login_WithWrongPassword_ShouldThrowInvalidCredentialsException()
+    {
+        // Arrange
+        StubExistingUser();
+        var request = new LoginRequest(Email, "WrongPass1");
+
+        // Act
+        var act = () => _sut.LoginAsync(request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<InvalidCredentialsException>();
+        _tokens.DidNotReceive().Generate(Arg.Any<User>());
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
