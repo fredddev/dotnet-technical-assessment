@@ -1,0 +1,43 @@
+using FluentValidation;
+using LeaveManagement.Application.Auth.Dtos;
+using LeaveManagement.Application.Common.Exceptions;
+using LeaveManagement.Application.Common.Interfaces;
+using LeaveManagement.Domain.Entities;
+using Microsoft.Extensions.Logging;
+
+namespace LeaveManagement.Application.Auth;
+
+public sealed class AuthService : IAuthService
+{
+    private readonly IUserRepository _userRepository;
+    private readonly IPasswordHasher _passwordHasher;
+    private readonly IJwtTokenGenerator _tokenGenerator;
+    private readonly IValidator<RegisterRequest> _registerValidator;
+    private readonly IValidator<LoginRequest> _loginValidator;
+    private readonly ILogger<AuthService> _logger;
+
+    public AuthService(
+        IUserRepository userRepository,
+        IPasswordHasher passwordHasher,
+        IJwtTokenGenerator tokenGenerator,
+        IValidator<RegisterRequest> registerValidator,
+        IValidator<LoginRequest> loginValidator,
+        ILogger<AuthService> logger)
+    {
+        _userRepository = userRepository;
+        _passwordHasher = passwordHasher;
+        _tokenGenerator = tokenGenerator;
+        _registerValidator = registerValidator;
+        _loginValidator = loginValidator;
+        _logger = logger;
+    }
+
+    public Task<UserDto> RegisterAsync(RegisterRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
+        throw new NotImplementedException();
+}
