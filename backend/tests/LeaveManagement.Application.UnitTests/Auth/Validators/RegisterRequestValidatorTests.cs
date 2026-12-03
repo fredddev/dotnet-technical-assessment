@@ -53,5 +53,34 @@ public class RegisterRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Password);
     }
 
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Validate_WhenFullNameIsMissing_ShouldHaveError(string? fullName)
+    {
+        // Arrange
+        var request = ValidRequest() with { FullName = fullName! };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.FullName);
+    }
+
+    [Fact]
+    public void Validate_WhenFullNameIsLongerThan200Characters_ShouldHaveError()
+    {
+        // Arrange
+        var request = ValidRequest() with { FullName = new string('a', 201) };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldHaveValidationErrorFor(x => x.FullName);
+    }
+
     private static RegisterRequest ValidRequest() => new("Ana Torres", "ana@example.com", "Secret123!");
 }
