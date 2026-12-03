@@ -13,5 +13,5 @@ public sealed class PasswordHasher : IPasswordHasher
         _hasher.HashPassword(null!, password);
 
     public bool Verify(string passwordHash, string password) =>
-        throw new NotImplementedException();
+        _hasher.VerifyHashedPassword(null!, passwordHash, password) != PasswordVerificationResult.Failed;
 }
