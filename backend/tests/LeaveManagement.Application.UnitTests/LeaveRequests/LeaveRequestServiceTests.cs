@@ -297,6 +297,22 @@ public class LeaveRequestServiceTests
         someoneElses.Status.ShouldBe(LeaveStatus.Pending);
     }
 
+    // ---------- List and balance ----------
+
+    [Fact]
+    public async Task List_WithStatusFilter_ShouldPassFilterToRepositoryAndMapResults()
+    {
+        // Arrange
+        var pending = Pending(LeaveType.Vacation, Dec(7), Dec(11));
+        _repository.ListByUserAsync(UserId, LeaveStatus.Pending, Ct).Returns([pending]);
+
+        // Act
+        var result = await _sut.ListAsync(UserId, LeaveStatus.Pending, Ct);
+
+        // Assert
+        result.ShouldHaveSingleItem().Id.ShouldBe(pending.Id);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
