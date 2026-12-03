@@ -48,6 +48,13 @@ public sealed class LeaveRequestService : ILeaveRequestService
             throw new BusinessRuleException("The leave request overlaps another active request.");
         }
 
+        var used = VacationPolicy.UsedDays(active, period.Start.Year);
+
+        if (used + period.BusinessDays() > VacationPolicy.AnnualBusinessDays)
+        {
+            throw new BusinessRuleException("The vacation request exceeds the available balance.");
+        }
+
         await _repository.AddAsync(leaveRequest, ct);
 
         return leaveRequest.ToDto();
