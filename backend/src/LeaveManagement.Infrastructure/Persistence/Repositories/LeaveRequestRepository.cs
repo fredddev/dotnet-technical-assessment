@@ -15,7 +15,7 @@ public sealed class LeaveRequestRepository : ILeaveRequestRepository
     }
 
     public Task<LeaveRequest?> GetByIdAsync(Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
+        _context.LeaveRequests.AsNoTracking().FirstOrDefaultAsync(r => r.Id == id, ct);
 
     public Task<IReadOnlyList<LeaveRequest>> ListByUserAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
         throw new NotImplementedException();
@@ -23,8 +23,11 @@ public sealed class LeaveRequestRepository : ILeaveRequestRepository
     public Task<IReadOnlyList<LeaveRequest>> ListActiveByUserAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
 
-    public Task AddAsync(LeaveRequest leaveRequest, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task AddAsync(LeaveRequest leaveRequest, CancellationToken ct)
+    {
+        _context.LeaveRequests.Add(leaveRequest);
+        await _context.SaveChangesAsync(ct);
+    }
 
     public Task UpdateAsync(LeaveRequest leaveRequest, CancellationToken ct) =>
         throw new NotImplementedException();
