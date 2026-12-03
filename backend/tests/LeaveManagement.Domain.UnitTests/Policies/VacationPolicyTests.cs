@@ -28,6 +28,25 @@ public class VacationPolicyTests
         used.ShouldBe(7);
     }
 
+    [Theory]
+    [InlineData(LeaveType.Sick)]
+    [InlineData(LeaveType.Personal)]
+    public void UsedDays_ShouldIgnoreNonVacationRequests(LeaveType otherType)
+    {
+        // Arrange
+        LeaveRequest[] requests =
+        [
+            Request(LeaveType.Vacation, Dec(7), Dec(11)), // 5 business days
+            Request(otherType, Dec(14), Dec(18)),         // must not count
+        ];
+
+        // Act
+        var used = VacationPolicy.UsedDays(requests, 2026);
+
+        // Assert
+        used.ShouldBe(5);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Request(LeaveType type, DateOnly start, DateOnly end) =>
