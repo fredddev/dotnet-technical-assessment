@@ -117,4 +117,18 @@ public class LeaveRequestsControllerTests
         result.ShouldBeOfType<NoContentResult>().StatusCode.ShouldBe(StatusCodes.Status204NoContent);
         await _service.Received(1).UpdateAsync(_userId, id, request, Arg.Any<CancellationToken>());
     }
+
+    [Fact]
+    public async Task Cancel_ShouldReturn204AndCancelForTheUser()
+    {
+        // Arrange
+        var id = Guid.NewGuid();
+
+        // Act
+        var result = await _sut.Cancel(id, Ct);
+
+        // Assert
+        result.ShouldBeOfType<NoContentResult>().StatusCode.ShouldBe(StatusCodes.Status204NoContent);
+        await _service.Received(1).CancelAsync(_userId, id, Arg.Any<CancellationToken>());
+    }
 }
