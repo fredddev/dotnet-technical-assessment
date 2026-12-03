@@ -1,3 +1,4 @@
+using LeaveManagement.Api.Common.Security;
 using LeaveManagement.Application.Auth;
 using LeaveManagement.Application.Auth.Dtos;
 using Microsoft.AspNetCore.Authorization;
@@ -20,6 +21,9 @@ public sealed class UsersController : ControllerBase
     [HttpGet("me")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public Task<ActionResult<UserDto>> Me(CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<UserDto>> Me(CancellationToken ct)
+    {
+        var user = await _authService.GetUserAsync(User.GetUserId(), ct);
+        return Ok(user);
+    }
 }
