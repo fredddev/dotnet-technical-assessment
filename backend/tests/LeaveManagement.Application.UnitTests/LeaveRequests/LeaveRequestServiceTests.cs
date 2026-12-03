@@ -131,6 +131,22 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).AddAsync(Arg.Any<LeaveRequest>(), Ct);
     }
 
+    // ---------- GetById ----------
+
+    [Fact]
+    public async Task GetById_WhenRequestBelongsToUser_ShouldReturnDto()
+    {
+        // Arrange
+        var existing = StubExisting(Pending(LeaveType.Vacation, Dec(7), Dec(11)));
+
+        // Act
+        var result = await _sut.GetByIdAsync(UserId, existing.Id, Ct);
+
+        // Assert
+        result.Id.ShouldBe(existing.Id);
+        result.StartDate.ShouldBe(Dec(7));
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
@@ -146,4 +162,10 @@ public class LeaveRequestServiceTests
         Pending(LeaveType.Vacation, Dec(14), Dec(18)),
         Pending(LeaveType.Vacation, Dec(21), Dec(23)),
     ];
+
+    private LeaveRequest StubExisting(LeaveRequest leaveRequest)
+    {
+        _repository.GetByIdAsync(leaveRequest.Id, Arg.Any<CancellationToken>()).Returns(leaveRequest);
+        return leaveRequest;
+    }
 }
