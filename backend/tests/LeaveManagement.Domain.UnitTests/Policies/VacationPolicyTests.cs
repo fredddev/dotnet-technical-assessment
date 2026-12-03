@@ -67,6 +67,23 @@ public class VacationPolicyTests
         used.ShouldBe(5);
     }
 
+    [Fact]
+    public void UsedDays_ShouldIgnoreRequestsStartingInAnotherYear()
+    {
+        // Arrange
+        LeaveRequest[] requests =
+        [
+            Request(LeaveType.Vacation, Dec(7), Dec(11)),                                 // 5 business days in 2026
+            Request(LeaveType.Vacation, new DateOnly(2027, 1, 11), new DateOnly(2027, 1, 15)), // belongs to 2027
+        ];
+
+        // Act
+        var used = VacationPolicy.UsedDays(requests, 2026);
+
+        // Assert
+        used.ShouldBe(5);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Request(LeaveType type, DateOnly start, DateOnly end) =>
