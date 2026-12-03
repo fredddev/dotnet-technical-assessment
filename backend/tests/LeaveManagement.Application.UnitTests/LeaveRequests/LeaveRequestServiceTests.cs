@@ -41,8 +41,6 @@ public class LeaveRequestServiceTests
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    // ---------- Create ----------
-
     [Fact]
     public async Task Create_WithInvalidRequest_ShouldThrowValidationException()
     {
@@ -57,7 +55,23 @@ public class LeaveRequestServiceTests
         await _repository.DidNotReceive().AddAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
     }
 
-    // ---------- Helpers ----------
+    [Fact]
+    public async Task Create_WithValidRequest_ShouldAddAndReturnPendingDto()
+    {
+        // Arrange
+        var request = new CreateLeaveRequestRequest(LeaveType.Vacation, Dec(7), Dec(11), "Family trip");
+
+        // Act
+        var result = await _sut.CreateAsync(UserId, request, Ct);
+
+        // Assert
+        result.Status.ShouldBe(LeaveStatus.Pending);
+        result.Type.ShouldBe(LeaveType.Vacation);
+        result.StartDate.ShouldBe(Dec(7));
+        result.EndDate.ShouldBe(Dec(11));
+        result.Reason.ShouldBe("Family trip");
+        await _repository.Received(1).AddAsync(Arg.Is<LeaveRequest>(r => r.Id == result.Id && r.UserId == UserId), Ct);
+    }
 
     private static DateOnly Dec(int day) => new(2026, 12, day);
 }
