@@ -118,6 +118,27 @@ public class LeaveRequestRepositoryTests : SqliteTestBase
         result.Select(r => r.Id).ShouldBe([pending.Id, approved.Id], ignoreOrder: true);
     }
 
+    [Fact]
+    public async Task UpdateAsync_ShouldPersistTheChanges()
+    {
+        // Arrange: same flow as the service, read and then modify with the same context
+        var existing = await AddLeaveRequestAsync(_owner.Id, new DateOnly(2026, 12, 14));
+        await using (var context = CreateContext())
+        {
+            var sut = new LeaveRequestRepository(context);
+            var leaveRequest = await sut.GetByIdAsync(existing.Id, Ct);
+            leaveRequest!.Cancel();
+
+            // Act
+            await sut.UpdateAsync(leaveRequest, Ct);
+        }
+
+        // Assert
+        await using var readContext = CreateContext();
+        var result = await new LeaveRequestRepository(readContext).GetByIdAsync(existing.Id, Ct);
+        result!.Status.ShouldBe(LeaveStatus.Cancelled);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<LeaveRequest> AddLeaveRequestAsync(
