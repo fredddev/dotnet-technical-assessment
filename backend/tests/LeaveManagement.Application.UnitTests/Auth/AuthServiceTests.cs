@@ -1,0 +1,63 @@
+using FluentValidation;
+using LeaveManagement.Application.Auth;
+using LeaveManagement.Application.Auth.Dtos;
+using LeaveManagement.Application.Auth.Validators;
+using LeaveManagement.Application.Common.Exceptions;
+using LeaveManagement.Application.Common.Interfaces;
+using LeaveManagement.Domain.Entities;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+using Shouldly;
+
+namespace LeaveManagement.Application.UnitTests.Auth;
+
+public class AuthServiceTests
+{
+    private const string FullName = "Ana Perez";
+    private const string Email = "ana@example.com";
+    private const string Password = "Passw0rd!";
+    private const string PasswordHash = "hashed-password";
+    private const string Token = "jwt-token";
+
+    private readonly IUserRepository _users = Substitute.For<IUserRepository>();
+    private readonly IPasswordHasher _hasher = Substitute.For<IPasswordHasher>();
+    private readonly IJwtTokenGenerator _tokens = Substitute.For<IJwtTokenGenerator>();
+    private readonly AuthService _sut;
+
+    public AuthServiceTests()
+    {
+        // The hasher behaves like a real one, but only for Password.
+        _hasher.Hash(Password).Returns(PasswordHash);
+        _hasher.Verify(PasswordHash, Password).Returns(true);
+
+        _sut = new AuthService(
+            _users,
+            _hasher,
+            _tokens,
+            new RegisterRequestValidator(),
+            new LoginRequestValidator(),
+            NullLogger<AuthService>.Instance);
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    // ---------- Register ----------
+
+    [Fact]
+    public async Task Register_WithInvalidRequest_ShouldThrowValidationException()
+    {
+        // Arrange
+        var request = ValidRegisterRequest() with { Email = "not-an-email" };
+
+        // Act
+        var act = () => _sut.RegisterAsync(request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<ValidationException>();
+        await _users.DidNotReceive().AddAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
+    }
+
+    // ---------- Helpers ----------
+
+    private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
+}
