@@ -48,4 +48,46 @@ public class LeaveRequestsApiTests : IClassFixture<LeavesApiFactory>
         body.ShouldContain("\"type\":\"Vacation\"");
         body.ShouldContain("\"status\":\"Pending\"");
     }
+
+    [Fact]
+    public async Task FullCrud_WithToken_ShouldCreateReadUpdateAndCancel()
+    {
+        // Arrange
+        var client = await _factory.CreateAuthenticatedClientAsync(Ct);
+
+        // Act + Assert: create
+        var createResponse = await client.PostAsJsonAsync(BaseUrl, VacationRequest(), Json, Ct);
+        createResponse.StatusCode.ShouldBe(HttpStatusCode.Created);
+        var created = await createResponse.Content.ReadFromJsonAsync<LeaveRequestDto>(Json, Ct);
+        createResponse.Headers.Location!.AbsolutePath.ShouldBe($"{BaseUrl}/{created!.Id}");
+
+        // Read
+        var fetched = await client.GetFromJsonAsync<LeaveRequestDto>($"{BaseUrl}/{created.Id}", Json, Ct);
+        fetched.ShouldBe(created);
+
+        // Update
+        var update = new UpdateLeaveRequestRequest(LeaveType.Personal, InDays(40), InDays(40), "Moving day");
+        var updateResponse = await client.PutAsJsonAsync($"{BaseUrl}/{created.Id}", update, Json, Ct);
+        updateResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var updated = await client.GetFromJsonAsync<LeaveRequestDto>($"{BaseUrl}/{created.Id}", Json, Ct);
+        updated!.Type.ShouldBe(LeaveType.Personal);
+        updated.StartDate.ShouldBe(InDays(40));
+
+        // List with filter
+        var pending = await client.GetFromJsonAsync<List<LeaveRequestDto>>($"{BaseUrl}?status=Pending", Json, Ct);
+        pending!.ShouldHaveSingleItem().Id.ShouldBe(created.Id);
+
+        // Balance
+        var balance = await client.GetFromJsonAsync<LeaveBalanceDto>($"{BaseUrl}/balance", Json, Ct);
+        balance!.Allowed.ShouldBe(15);
+        balance.Year.ShouldBe(DateTime.UtcNow.Year);
+
+        // Cancel (soft delete)
+        var cancelResponse = await client.DeleteAsync($"{BaseUrl}/{created.Id}", Ct);
+        cancelResponse.StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        var cancelled = await client.GetFromJsonAsync<LeaveRequestDto>($"{BaseUrl}/{created.Id}", Json, Ct);
+        cancelled!.Status.ShouldBe(LeaveStatus.Cancelled);
+    }
 }
