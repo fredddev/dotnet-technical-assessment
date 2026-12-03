@@ -55,7 +55,9 @@ public sealed class AuthService : IAuthService
     {
         await _loginValidator.ValidateAndThrowAsync(request, ct);
 
-        throw new NotImplementedException();
+        var user = await _userRepository.GetByEmailAsync(request.Email, ct);
+
+        return new AuthResponse(_tokenGenerator.Generate(user!));
     }
 
     public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
