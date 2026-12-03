@@ -127,6 +127,20 @@ public class AuthServiceTests
         result.ShouldBe(new AuthResponse(Token));
     }
 
+    [Fact]
+    public async Task Login_WithUnknownEmail_ShouldThrowInvalidCredentialsException()
+    {
+        // Arrange
+        var request = new LoginRequest("nobody@example.com", Password);
+
+        // Act
+        var act = () => _sut.LoginAsync(request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<InvalidCredentialsException>();
+        _tokens.DidNotReceive().Generate(Arg.Any<User>());
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
