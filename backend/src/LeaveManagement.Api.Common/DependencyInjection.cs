@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using LeaveManagement.Api.Common.Errors;
 using LeaveManagement.Api.Common.OpenApi;
 using Microsoft.AspNetCore.Builder;
@@ -12,7 +13,8 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApiDefaults(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddControllers();
+        services.AddControllers()
+            .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         services.AddProblemDetails();
         services.AddExceptionHandler<ProblemDetailsExceptionHandler>();
         services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
