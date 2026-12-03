@@ -8,5 +8,7 @@ public static class ClaimsPrincipalExtensions
     private const string SubjectClaim = "sub";
 
     public static Guid GetUserId(this ClaimsPrincipal user) =>
-        Guid.Parse(user.FindFirstValue(SubjectClaim)!);
+        Guid.TryParse(user.FindFirstValue(SubjectClaim), out var userId)
+            ? userId
+            : throw new InvalidOperationException("The token does not contain a valid 'sub' claim.");
 }
