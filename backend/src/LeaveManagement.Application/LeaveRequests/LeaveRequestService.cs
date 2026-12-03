@@ -2,6 +2,7 @@ using FluentValidation;
 using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Application.Common.Interfaces;
 using LeaveManagement.Application.LeaveRequests.Dtos;
+using LeaveManagement.Application.LeaveRequests.Mappings;
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
 using LeaveManagement.Domain.Exceptions;
@@ -37,9 +38,13 @@ public sealed class LeaveRequestService : ILeaveRequestService
     {
         await _createValidator.ValidateAndThrowAsync(request, ct);
 
-        throw new NotImplementedException();
-    }
+        var period = new DateRange(request.StartDate, request.EndDate);
+        var leaveRequest = LeaveRequest.Create(userId, request.Type, period, request.Reason, Today());
 
+        await _repository.AddAsync(leaveRequest, ct);
+
+        return leaveRequest.ToDto();
+    }
 
     public Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct) =>
         throw new NotImplementedException();
@@ -55,4 +60,6 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
     public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
         throw new NotImplementedException();
+
+    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);    
 }
