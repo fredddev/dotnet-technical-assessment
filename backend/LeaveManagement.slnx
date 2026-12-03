@@ -8,6 +8,7 @@
     <Project Path="src/LeaveManagement.Leaves.Api/LeaveManagement.Leaves.Api.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/LeaveManagement.Api.Common.UnitTests/LeaveManagement.Api.Common.UnitTests.csproj" />
     <Project Path="tests/LeaveManagement.Application.UnitTests/LeaveManagement.Application.UnitTests.csproj" />
     <Project Path="tests/LeaveManagement.Auth.Api.Tests/LeaveManagement.Auth.Api.Tests.csproj" />
     <Project Path="tests/LeaveManagement.Domain.UnitTests/LeaveManagement.Domain.UnitTests.csproj" />
