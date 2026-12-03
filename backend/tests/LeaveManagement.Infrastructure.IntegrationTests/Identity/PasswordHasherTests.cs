@@ -19,4 +19,19 @@ public class PasswordHasherTests
         hash.ShouldNotBeNullOrWhiteSpace();
         hash.ShouldNotContain(Password);
     }
+
+    [Theory]
+    [InlineData(Password, true)]
+    [InlineData("WrongPass1", false)]
+    public void Verify_ShouldAcceptTheRightPasswordAndRejectAWrongOne(string password, bool expected)
+    {
+        // Arrange
+        var hash = _sut.Hash(Password);
+
+        // Act
+        var result = _sut.Verify(hash, password);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
 }
