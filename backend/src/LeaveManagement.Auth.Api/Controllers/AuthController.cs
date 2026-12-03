@@ -29,6 +29,9 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
-    public Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
+    {
+        var response = await _authService.LoginAsync(request, ct);
+        return Ok(response);
+    }
 }
