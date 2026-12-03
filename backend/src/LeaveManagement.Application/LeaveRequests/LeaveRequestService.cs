@@ -41,22 +41,7 @@ public sealed class LeaveRequestService : ILeaveRequestService
         var period = new DateRange(request.StartDate, request.EndDate);
         var leaveRequest = LeaveRequest.Create(userId, request.Type, period, request.Reason, Today());
 
-        var active = await _repository.ListActiveByUserAsync(userId, ct);
-
-        if (active.Any(r => r.Period.Overlaps(period)))
-        {
-            throw new BusinessRuleException("The leave request overlaps another active request.");
-        }
-
-        if (request.Type is LeaveType.Vacation)
-        {
-            var used = VacationPolicy.UsedDays(active, period.Start.Year);
-
-            if (used + period.BusinessDays() > VacationPolicy.AnnualBusinessDays)
-            {
-                throw new BusinessRuleException("The vacation request exceeds the available balance.");
-            }
-        }
+        await EnsureNoOverlapAndEnoughBalanceAsync(userId, excludedId: null, request.Type, period, ct);
 
         await _repository.AddAsync(leaveRequest, ct);
 
@@ -96,15 +81,28 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
         leaveRequest.Update(request.Type, period, request.Reason, Today());
 
+        await EnsureNoOverlapAndEnoughBalanceAsync(userId, excludedId: id, request.Type, period, ct);
+
+        await _repository.UpdateAsync(leaveRequest, ct);
+    }
+
+    public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
+
+    private async Task EnsureNoOverlapAndEnoughBalanceAsync(
+        Guid userId, Guid? excludedId, LeaveType type, DateRange period, CancellationToken ct)
+    {
         var active = await _repository.ListActiveByUserAsync(userId, ct);
-        var others = active.Where(r => r.Id != id).ToList();
+        var others = active.Where(r => r.Id != excludedId).ToList();
 
         if (others.Any(r => r.Period.Overlaps(period)))
         {
             throw new BusinessRuleException("The leave request overlaps another active request.");
         }
 
-        if (request.Type is LeaveType.Vacation)
+        if (type is LeaveType.Vacation)
         {
             var used = VacationPolicy.UsedDays(others, period.Start.Year);
 
@@ -113,12 +111,5 @@ public sealed class LeaveRequestService : ILeaveRequestService
                 throw new BusinessRuleException("The vacation request exceeds the available balance.");
             }
         }
-
-        await _repository.UpdateAsync(leaveRequest, ct);
     }
-
-    public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
-        throw new NotImplementedException();
-
-    private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);    
 }
