@@ -30,4 +30,29 @@ public class UserRepositoryTests : SqliteTestBase
         result.FullName.ShouldBe("Ana Perez");
         result.PasswordHash.ShouldBe("hashed-password");
     }
+
+    [Fact]
+    public async Task GetByEmailAsync_WhenUserExists_ShouldReturnUser()
+    {
+        // Arrange
+        var user = await AddUserAsync(Email);
+        await using var context = CreateContext();
+
+        // Act
+        var result = await new UserRepository(context).GetByEmailAsync(Email, Ct);
+
+        // Assert
+        result.ShouldNotBeNull();
+        result.Id.ShouldBe(user.Id);
+    }
+
+    // ---------- Helpers ----------
+
+    private async Task<User> AddUserAsync(string email)
+    {
+        var user = User.Create(email, "Ana Perez", "hashed-password");
+        await using var context = CreateContext();
+        await new UserRepository(context).AddAsync(user, Ct);
+        return user;
+    }
 }
