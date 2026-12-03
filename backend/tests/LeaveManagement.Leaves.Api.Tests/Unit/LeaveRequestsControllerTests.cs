@@ -1,0 +1,57 @@
+using System.Security.Claims;
+using LeaveManagement.Application.LeaveRequests;
+using LeaveManagement.Application.LeaveRequests.Dtos;
+using LeaveManagement.Domain.Enums;
+using LeaveManagement.Leaves.Api.Controllers;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using NSubstitute;
+using Shouldly;
+
+namespace LeaveManagement.Leaves.Api.Tests.Unit;
+
+public class LeaveRequestsControllerTests
+{
+    private readonly ILeaveRequestService _service = Substitute.For<ILeaveRequestService>();
+    private readonly Guid _userId = Guid.NewGuid();
+    private readonly LeaveRequestsController _sut;
+
+    public LeaveRequestsControllerTests()
+    {
+        _sut = new LeaveRequestsController(_service)
+        {
+            // The JWT middleware would build this principal from the token.
+            ControllerContext = new ControllerContext
+            {
+                HttpContext = new DefaultHttpContext
+                {
+                    User = new ClaimsPrincipal(new ClaimsIdentity([new Claim("sub", _userId.ToString())], "Bearer")),
+                },
+            },
+        };
+    }
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private static LeaveRequestDto SomeLeaveRequest() =>
+        new(Guid.NewGuid(), LeaveType.Vacation, new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 5), "Trip", LeaveStatus.Pending);
+
+    [Fact]
+    public async Task Create_WithValidRequest_ShouldReturn201PointingToGetById()
+    {
+        // Arrange
+        var request = new CreateLeaveRequestRequest(LeaveType.Vacation, new DateOnly(2027, 3, 1), new DateOnly(2027, 3, 5), "Trip");
+        var created = SomeLeaveRequest();
+        _service.CreateAsync(_userId, request, Arg.Any<CancellationToken>()).Returns(created);
+
+        // Act
+        var result = await _sut.Create(request, Ct);
+
+        // Assert
+        var createdResult = result.Result.ShouldBeOfType<CreatedAtActionResult>();
+        createdResult.StatusCode.ShouldBe(StatusCodes.Status201Created);
+        createdResult.ActionName.ShouldBe(nameof(LeaveRequestsController.GetById));
+        createdResult.RouteValues!["id"].ShouldBe(created.Id);
+        createdResult.Value.ShouldBe(created);
+    }
+}
