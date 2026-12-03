@@ -18,5 +18,5 @@ public sealed class User : BaseEntity
     public string PasswordHash { get; private set; }
 
     public static User Create(string email, string fullName, string passwordHash) =>
-        new(email, fullName, passwordHash);
+        new(email.Trim().ToLowerInvariant(), fullName, passwordHash);
 }
