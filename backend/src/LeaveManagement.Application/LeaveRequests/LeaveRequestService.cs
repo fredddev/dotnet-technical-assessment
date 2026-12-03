@@ -55,8 +55,12 @@ public sealed class LeaveRequestService : ILeaveRequestService
         return leaveRequest.ToDto();
     }
 
-    public Task<IReadOnlyList<LeaveRequestDto>> ListAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<LeaveRequestDto>> ListAsync(Guid userId, LeaveStatus? status, CancellationToken ct)
+    {
+        var leaveRequests = await _repository.ListByUserAsync(userId, status, ct);
+
+        return [.. leaveRequests.Select(r => r.ToDto())];
+    }
 
     public Task<LeaveBalanceDto> GetBalanceAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
