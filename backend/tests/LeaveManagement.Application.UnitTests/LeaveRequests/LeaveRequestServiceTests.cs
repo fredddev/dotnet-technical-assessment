@@ -313,6 +313,19 @@ public class LeaveRequestServiceTests
         result.ShouldHaveSingleItem().Id.ShouldBe(pending.Id);
     }
 
+    [Fact]
+    public async Task GetBalance_ShouldReturnAllowedUsedAndRemaining()
+    {
+        // Arrange
+        StubActiveRequests(Pending(LeaveType.Vacation, Dec(7), Dec(9))); // 3 business days
+
+        // Act
+        var result = await _sut.GetBalanceAsync(UserId, Ct);
+
+        // Assert
+        result.ShouldBe(new LeaveBalanceDto(Year: 2026, Allowed: 15, Used: 3, Remaining: 12));
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
