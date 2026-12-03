@@ -189,6 +189,21 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).UpdateAsync(existing, Ct);
     }
 
+    [Fact]
+    public async Task Update_WithInvalidRequest_ShouldThrowValidationException()
+    {
+        // Arrange
+        var existing = StubExisting(Pending(LeaveType.Vacation, Dec(7), Dec(11)));
+        var request = new UpdateLeaveRequestRequest(LeaveType.Vacation, Dec(7), default, null);
+
+        // Act
+        var act = () => _sut.UpdateAsync(UserId, existing.Id, request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<ValidationException>();
+        await _repository.DidNotReceive().UpdateAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
