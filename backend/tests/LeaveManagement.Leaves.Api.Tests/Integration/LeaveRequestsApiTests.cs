@@ -145,4 +145,15 @@ public class LeaveRequestsApiTests : IClassFixture<LeavesApiFactory>
         var stillThere = await owner.GetFromJsonAsync<LeaveRequestDto>(url, Json, Ct);
         stillThere!.Status.ShouldBe(LeaveStatus.Pending);
     }
+
+    [Fact]
+    public async Task Health_ShouldReturn200()
+    {
+        // Act
+        var response = await _factory.CreateClient().GetAsync("/health", Ct);
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).ShouldBe("Healthy");
+    }
 }
