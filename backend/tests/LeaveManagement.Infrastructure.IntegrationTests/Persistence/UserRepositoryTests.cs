@@ -46,6 +46,22 @@ public class UserRepositoryTests : SqliteTestBase
         result.Id.ShouldBe(user.Id);
     }
 
+    [Theory]
+    [InlineData(Email, true)]
+    [InlineData("other@example.com", false)]
+    public async Task ExistsByEmailAsync_ShouldTellWhetherTheEmailIsRegistered(string email, bool expected)
+    {
+        // Arrange
+        await AddUserAsync(Email);
+        await using var context = CreateContext();
+
+        // Act
+        var result = await new UserRepository(context).ExistsByEmailAsync(email, Ct);
+
+        // Assert
+        result.ShouldBe(expected);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<User> AddUserAsync(string email)
