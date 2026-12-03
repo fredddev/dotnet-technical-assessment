@@ -7,5 +7,6 @@ public sealed class CreateLeaveRequestRequestValidator : AbstractValidator<Creat
 {
     public CreateLeaveRequestRequestValidator()
     {
+        RuleFor(x => x.Type).IsInEnum();
     }
 }
