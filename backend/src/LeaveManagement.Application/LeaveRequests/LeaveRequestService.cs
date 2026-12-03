@@ -45,6 +45,8 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
         await _repository.AddAsync(leaveRequest, ct);
 
+        _logger.LogInformation("Leave request {LeaveRequestId} created by user {UserId}", leaveRequest.Id, userId);
+
         return leaveRequest.ToDto();
     }
 
@@ -92,6 +94,8 @@ public sealed class LeaveRequestService : ILeaveRequestService
         leaveRequest.Cancel();
 
         await _repository.UpdateAsync(leaveRequest, ct);
+
+        _logger.LogInformation("Leave request {LeaveRequestId} cancelled by user {UserId}", id, userId);
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
