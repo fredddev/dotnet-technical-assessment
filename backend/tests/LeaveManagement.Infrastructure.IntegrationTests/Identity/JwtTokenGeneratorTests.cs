@@ -38,6 +38,16 @@ public class JwtTokenGeneratorTests
         token.GetClaim(JwtRegisteredClaimNames.Name).Value.ShouldBe("Ana Perez");
     }
 
+    [Fact]
+    public void Generate_ShouldExpireAfterTheConfiguredMinutes()
+    {
+        // Act
+        var token = Read(_sut.Generate(_user));
+
+        // Assert
+        token.ValidTo.ShouldBe(_time.GetUtcNow().AddMinutes(60).UtcDateTime);
+    }
+
     // ---------- Helpers ----------
 
     private static JsonWebToken Read(string token) => new JsonWebTokenHandler().ReadJsonWebToken(token);
