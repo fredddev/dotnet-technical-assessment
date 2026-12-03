@@ -18,3 +18,21 @@
   margin: 0 auto;
   padding: 16px;
 }
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.user-name {
+  font: var(--mat-sys-body-medium);
+}
+
+.logout {
+  --mat-button-text-label-text-color: var(--mat-sys-on-primary);
+}
+
+@media (max-width: 599px) {
+  .user-name {
+    display: none;
+  }
+}

@@ -1,5 +1,10 @@
 <mat-toolbar class="toolbar">
-  <span class="brand">Leave Management</span>
+  <a class="brand" routerLink="/">Leave Management</a>
+  <span class="spacer"></span>
+  @if (auth.isAuthenticated()) {
+    <span class="user-name">{{ auth.userName() }}</span>
+    <button mat-button class="logout" type="button" (click)="logout()">Logout</button>
+  }
 </mat-toolbar>
 
 <main class="content">
