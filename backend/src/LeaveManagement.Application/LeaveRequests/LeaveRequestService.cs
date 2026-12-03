@@ -33,8 +33,13 @@ public sealed class LeaveRequestService : ILeaveRequestService
         _logger = logger;
     }
 
-    public Task<LeaveRequestDto> CreateAsync(Guid userId, CreateLeaveRequestRequest request, CancellationToken ct) =>
+    public async Task<LeaveRequestDto> CreateAsync(Guid userId, CreateLeaveRequestRequest request, CancellationToken ct)
+    {
+        await _createValidator.ValidateAndThrowAsync(request, ct);
+
         throw new NotImplementedException();
+    }
+
 
     public Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct) =>
         throw new NotImplementedException();
