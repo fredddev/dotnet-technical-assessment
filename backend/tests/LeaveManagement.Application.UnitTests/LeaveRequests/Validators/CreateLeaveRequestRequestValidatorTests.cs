@@ -61,6 +61,32 @@ public class CreateLeaveRequestRequestValidatorTests
         result.ShouldHaveValidationErrorFor(x => x.Reason);
     }
 
+    [Fact]
+    public void Validate_WhenReasonHasExactly500Characters_ShouldNotHaveError()
+    {
+        // Arrange
+        var request = ValidRequest() with { Reason = new string('a', 500) };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldNotHaveValidationErrorFor(x => x.Reason);
+    }
+
+    [Fact]
+    public void Validate_WithValidRequestWithoutReason_ShouldNotHaveErrors()
+    {
+        // Arrange
+        var request = ValidRequest() with { Reason = null };
+
+        // Act
+        var result = _validator.TestValidate(request);
+
+        // Assert
+        result.ShouldNotHaveAnyValidationErrors();
+    }
+
     private static CreateLeaveRequestRequest ValidRequest() =>
         new(LeaveType.Vacation, new DateOnly(2026, 12, 7), new DateOnly(2026, 12, 11), "Family trip");
 }
