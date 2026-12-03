@@ -1,0 +1,76 @@
+<h1 class="page-title">{{ isEdit() ? 'Edit leave request' : 'New leave request' }}</h1>
+
+<mat-card class="form-card" appearance="outlined">
+  <mat-card-content>
+    @if (loading()) {
+      <mat-progress-bar mode="indeterminate" aria-label="Loading leave request" />
+    }
+    @if (errorMessage(); as message) {
+      <p class="error-banner" role="alert">{{ message }}</p>
+    }
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Type</mat-label>
+        <mat-select formControlName="type">
+          @for (type of types; track type) {
+            <mat-option [value]="type">{{ type }}</mat-option>
+          }
+        </mat-select>
+        @if (form.controls.type.hasError('server')) {
+          <mat-error>{{ form.controls.type.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="dates">
+        <mat-form-field appearance="outline">
+          <mat-label>Start date</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="startDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker" />
+          <mat-datepicker #startPicker />
+          @if (form.controls.startDate.hasError('required')) {
+            <mat-error>Start date is required.</mat-error>
+          } @else if (form.controls.startDate.hasError('matDatepickerParse')) {
+            <mat-error>Enter a valid date.</mat-error>
+          } @else if (form.controls.startDate.hasError('server')) {
+            <mat-error>{{ form.controls.startDate.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End date</mat-label>
+          <input matInput [matDatepicker]="endPicker" [min]="form.controls.startDate.value" formControlName="endDate" />
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker" />
+          <mat-datepicker #endPicker />
+          @if (form.controls.endDate.hasError('required')) {
+            <mat-error>End date is required.</mat-error>
+          } @else if (form.controls.endDate.hasError('matDatepickerParse')) {
+            <mat-error>Enter a valid date.</mat-error>
+          } @else if (form.controls.endDate.hasError('matDatepickerMin')) {
+            <mat-error>The end date cannot be before the start date.</mat-error>
+          } @else if (form.controls.endDate.hasError('server')) {
+            <mat-error>{{ form.controls.endDate.getError('server') }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Reason (optional)</mat-label>
+        <textarea matInput rows="3" formControlName="reason"></textarea>
+        <mat-hint align="end">{{ form.controls.reason.value.length }} / {{ maxReasonLength }}</mat-hint>
+        @if (form.controls.reason.hasError('maxlength')) {
+          <mat-error>Use at most {{ maxReasonLength }} characters.</mat-error>
+        } @else if (form.controls.reason.hasError('server')) {
+          <mat-error>{{ form.controls.reason.getError('server') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="actions">
+        <a mat-button routerLink="/leave-requests">Back</a>
+        <button mat-flat-button type="submit" [disabled]="submitting() || loading()">
+          {{ isEdit() ? 'Save changes' : 'Create request' }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>
