@@ -19,8 +19,11 @@ public sealed class AuthController : ControllerBase
     [ProducesResponseType<UserDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
-    public Task<ActionResult<UserDto>> Register(RegisterRequest request, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<UserDto>> Register(RegisterRequest request, CancellationToken ct)
+    {
+        var user = await _authService.RegisterAsync(request, ct);
+        return CreatedAtAction(nameof(UsersController.Me), "Users", routeValues: null, user);
+    }
 
     [HttpPost("login")]
     [ProducesResponseType<AuthResponse>(StatusCodes.Status200OK)]
