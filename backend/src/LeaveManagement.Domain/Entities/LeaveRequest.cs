@@ -5,8 +5,14 @@ using LeaveManagement.Domain.ValueObjects;
 
 namespace LeaveManagement.Domain.Entities;
 
-public sealed class LeaveRequest : BaseEntity
+public sealed class LeaveRequest : BaseAuditableEntity
 {
+    // EF Core: a complex property (Period) cannot be bound through a constructor.
+    private LeaveRequest()
+    {
+        Period = null!;
+    }
+
     private LeaveRequest(Guid userId, LeaveType type, DateRange period, string? reason)
     {
         UserId = userId;
