@@ -29,8 +29,12 @@ public sealed class LeaveRequestRepository : ILeaveRequestRepository
         return await query.ToListAsync(ct);
     }
 
-    public Task<IReadOnlyList<LeaveRequest>> ListActiveByUserAsync(Guid userId, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<IReadOnlyList<LeaveRequest>> ListActiveByUserAsync(Guid userId, CancellationToken ct) =>
+        await _context.LeaveRequests
+            .AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .Where(r => r.Status == LeaveStatus.Pending || r.Status == LeaveStatus.Approved)
+            .ToListAsync(ct);
 
     public async Task AddAsync(LeaveRequest leaveRequest, CancellationToken ct)
     {
