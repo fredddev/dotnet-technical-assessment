@@ -19,4 +19,17 @@ public class ClaimsPrincipalExtensionsTests
         // Assert
         result.ShouldBe(userId);
     }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("not-a-guid")]
+    public void GetUserId_WithoutAValidSubClaim_ShouldThrowInvalidOperationException(string? sub)
+    {
+        // Arrange
+        var claims = sub is null ? Array.Empty<Claim>() : [new Claim("sub", sub)];
+        var user = new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer"));
+
+        // Act & Assert
+        Should.Throw<InvalidOperationException>(() => user.GetUserId());
+    }
 }
