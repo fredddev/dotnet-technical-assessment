@@ -1,0 +1,5 @@
+{
+  "/api/auth": { "target": "http://localhost:5117", "secure": false },
+  "/api/users": { "target": "http://localhost:5117", "secure": false },
+  "/api/leave-requests": { "target": "http://localhost:5198", "secure": false }
+}
