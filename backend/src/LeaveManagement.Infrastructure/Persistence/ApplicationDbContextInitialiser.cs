@@ -2,10 +2,25 @@ using LeaveManagement.Application.Common.Interfaces;
 using LeaveManagement.Domain.Entities;
 using LeaveManagement.Domain.Enums;
 using LeaveManagement.Domain.ValueObjects;
+using Microsoft.AspNetCore.Builder;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 namespace LeaveManagement.Infrastructure.Persistence;
+
+public static class InitialiserExtensions
+{
+    public static async Task InitialiseDatabaseAsync(this WebApplication app)
+    {
+        using var scope = app.Services.CreateScope();
+        var initialiser = scope.ServiceProvider.GetRequiredService<ApplicationDbContextInitialiser>();
+        var ct = app.Lifetime.ApplicationStopping;
+
+        await initialiser.InitialiseAsync(ct);
+        await initialiser.SeedAsync(ct);
+    }
+}
 
 public sealed class ApplicationDbContextInitialiser
 {
