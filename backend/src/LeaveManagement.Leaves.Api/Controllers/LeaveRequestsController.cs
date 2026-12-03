@@ -1,3 +1,4 @@
+using LeaveManagement.Api.Common.Security;
 using LeaveManagement.Application.LeaveRequests;
 using LeaveManagement.Application.LeaveRequests.Dtos;
 using LeaveManagement.Domain.Enums;
@@ -39,8 +40,11 @@ public sealed class LeaveRequestsController : ControllerBase
     [ProducesResponseType<LeaveRequestDto>(StatusCodes.Status201Created)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status422UnprocessableEntity)]
-    public Task<ActionResult<LeaveRequestDto>> Create(CreateLeaveRequestRequest request, CancellationToken ct) =>
-        throw new NotImplementedException();
+    public async Task<ActionResult<LeaveRequestDto>> Create(CreateLeaveRequestRequest request, CancellationToken ct)
+    {
+        var created = await _service.CreateAsync(User.GetUserId(), request, ct);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
 
     [HttpPut("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
