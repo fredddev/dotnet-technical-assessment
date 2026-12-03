@@ -51,8 +51,12 @@ public sealed class AuthService : IAuthService
         return user.ToDto();
     }
 
-    public Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct) =>
+    public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct)
+    {
+        await _loginValidator.ValidateAndThrowAsync(request, ct);
+
         throw new NotImplementedException();
+    }
 
     public Task<UserDto> GetUserAsync(Guid userId, CancellationToken ct) =>
         throw new NotImplementedException();
