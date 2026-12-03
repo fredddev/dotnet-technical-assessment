@@ -69,4 +69,38 @@ public class LeaveRequestRepositoryTests : SqliteTestBase
         type.ShouldBe("Vacation");
         status.ShouldBe("Pending");
     }
+
+    [Fact]
+    public async Task ListByUserAsync_ShouldReturnOnlyTheUsersLeaveRequests()
+    {
+        // Arrange
+        var own = await AddLeaveRequestAsync(_owner.Id, new DateOnly(2026, 12, 14));
+        await AddLeaveRequestAsync(_otherUser.Id, new DateOnly(2026, 12, 14));
+        await using var context = CreateContext();
+
+        // Act
+        var result = await new LeaveRequestRepository(context).ListByUserAsync(_owner.Id, status: null, Ct);
+
+        // Assert
+        result.Select(r => r.Id).ShouldBe([own.Id]);
+    }
+
+    // ---------- Helpers ----------
+
+    private async Task<LeaveRequest> AddLeaveRequestAsync(
+        Guid userId, DateOnly start, LeaveStatus status = LeaveStatus.Pending)
+    {
+        var period = new DateRange(start, start.AddDays(1));
+        var leaveRequest = LeaveRequest.Create(userId, LeaveType.Vacation, period, null, Today);
+
+        await using var context = CreateContext();
+        context.LeaveRequests.Add(leaveRequest);
+
+        // Approved and Rejected have no domain method (approval is out of scope),
+        // so the test sets the state directly, as the seed will.
+        context.Entry(leaveRequest).Property(r => r.Status).CurrentValue = status;
+
+        await context.SaveChangesAsync(Ct);
+        return leaveRequest;
+    }
 }
