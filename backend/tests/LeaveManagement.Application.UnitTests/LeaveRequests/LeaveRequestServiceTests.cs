@@ -88,6 +88,21 @@ public class LeaveRequestServiceTests
         await _repository.DidNotReceive().AddAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Create_WhenVacationExceedsBalance_ShouldThrowBusinessRuleException()
+    {
+        // Arrange
+        StubActiveRequests(ThirteenDaysOfVacation());
+        var request = new CreateLeaveRequestRequest(LeaveType.Vacation, Dec(28), Dec(30), null); // 3 business days
+
+        // Act
+        var act = () => _sut.CreateAsync(UserId, request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<BusinessRuleException>();
+        await _repository.DidNotReceive().AddAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
@@ -96,4 +111,11 @@ public class LeaveRequestServiceTests
     private void StubActiveRequests(params LeaveRequest[] requests) =>
         _repository.ListActiveByUserAsync(UserId, Arg.Any<CancellationToken>()).Returns(requests);
 
+    // 5 + 5 + 3 = 13 business days, so only 2 remain.
+    private static LeaveRequest[] ThirteenDaysOfVacation() =>
+    [
+        Pending(LeaveType.Vacation, Dec(7), Dec(11)),
+        Pending(LeaveType.Vacation, Dec(14), Dec(18)),
+        Pending(LeaveType.Vacation, Dec(21), Dec(23)),
+    ];
 }
