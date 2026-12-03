@@ -1,8 +1,11 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.DependencyInjection;
+using TaskManagement.Api.Auth;
 using TaskManagement.Api.Tests.Tasks;
 
 namespace TaskManagement.Api.Tests.Auth;
@@ -23,6 +26,18 @@ public sealed class TaskManagementApiFactory : WebApplicationFactory<Program>
     // Whole seconds, because JWT times have no fractions.
     internal FixedTimeProvider Time { get; } =
         new(DateTimeOffset.FromUnixTimeSeconds(DateTimeOffset.UtcNow.ToUnixTimeSeconds()));
+
+    /// <summary>A client logged in as the given seeded user, with the bearer token already set.</summary>
+    public async Task<HttpClient> CreateClientForAsync(string email)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var client = CreateClient();
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Passw0rd!" }, ct);
+        login.EnsureSuccessStatusCode();
+        var body = await login.Content.ReadFromJsonAsync<LoginResponse>(ct);
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.AccessToken);
+        return client;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

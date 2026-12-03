@@ -1,11 +1,9 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using TaskManagement.Api.Auth;
 using TaskManagement.Api.Data;
 using TaskManagement.Api.Tests.Auth;
 
@@ -20,15 +18,7 @@ public sealed class TasksApiTests(TaskManagementApiFactory factory) : IClassFixt
 
     private DateOnly Today => DateOnly.FromDateTime(factory.Time.GetUtcNow().UtcDateTime);
 
-    private async Task<HttpClient> ClientForAsync(string email)
-    {
-        var client = factory.CreateClient();
-        var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Passw0rd!" }, Ct);
-        login.EnsureSuccessStatusCode();
-        var body = await login.Content.ReadFromJsonAsync<LoginResponse>(Ct);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.AccessToken);
-        return client;
-    }
+    private Task<HttpClient> ClientForAsync(string email) => factory.CreateClientForAsync(email);
 
     private static async Task<JsonElement> ReadJsonAsync(HttpResponseMessage response) =>
         await response.Content.ReadFromJsonAsync<JsonElement>(Ct);

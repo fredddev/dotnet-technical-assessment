@@ -1,8 +1,6 @@
 using System.Net;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
-using TaskManagement.Api.Auth;
 using TaskManagement.Api.Tests.Auth;
 
 namespace TaskManagement.Api.Tests.Tasks;
@@ -13,15 +11,8 @@ public sealed class ListTasksTests(TaskManagementApiFactory factory) : IClassFix
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
 
-    private static async Task<HttpClient> ClientForAsync(TaskManagementApiFactory apiFactory, string email)
-    {
-        var client = apiFactory.CreateClient();
-        var login = await client.PostAsJsonAsync("/api/auth/login", new { email, password = "Passw0rd!" }, Ct);
-        login.EnsureSuccessStatusCode();
-        var body = await login.Content.ReadFromJsonAsync<LoginResponse>(Ct);
-        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", body!.AccessToken);
-        return client;
-    }
+    private static Task<HttpClient> ClientForAsync(TaskManagementApiFactory apiFactory, string email) =>
+        apiFactory.CreateClientForAsync(email);
 
     private static async Task CreateAsync(HttpClient client, string title)
     {
