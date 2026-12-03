@@ -54,4 +54,20 @@ public class LeaveRequestsControllerTests
         createdResult.RouteValues!["id"].ShouldBe(created.Id);
         createdResult.Value.ShouldBe(created);
     }
+
+    [Fact]
+    public async Task GetById_WithOwnRequest_ShouldReturn200WithTheRequest()
+    {
+        // Arrange
+        var leaveRequest = SomeLeaveRequest();
+        _service.GetByIdAsync(_userId, leaveRequest.Id, Arg.Any<CancellationToken>()).Returns(leaveRequest);
+
+        // Act
+        var result = await _sut.GetById(leaveRequest.Id, Ct);
+
+        // Assert
+        var ok = result.Result.ShouldBeOfType<OkObjectResult>();
+        ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        ok.Value.ShouldBe(leaveRequest);
+    }
 }
