@@ -5,7 +5,7 @@ using LeaveManagement.Domain.ValueObjects;
 
 namespace LeaveManagement.Domain.Entities;
 
-public sealed class LeaveRequest : BaseEntity
+public sealed class LeaveRequest : BaseAuditableEntity
 {
     private LeaveRequest(Guid userId, LeaveType type, DateRange period, string? reason)
     {

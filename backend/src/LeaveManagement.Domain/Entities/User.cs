@@ -2,7 +2,7 @@
 
 namespace LeaveManagement.Domain.Entities;
 
-public sealed class User : BaseEntity
+public sealed class User : BaseAuditableEntity
 {
     private User(string email, string fullName, string passwordHash)
     {
