@@ -12,6 +12,9 @@ public sealed class TaskItem
     public DateOnly? DueDate { get; private set; }
     public int UserId { get; private set; }
 
+    /// <summary>When the task was deleted (soft delete); null while it is active.</summary>
+    public DateTimeOffset? DeletedAt { get; private set; }
+
     private TaskItem()
     {
     }
@@ -51,6 +54,11 @@ public sealed class TaskItem
         Description = description;
         Status = finalStatus;
         DueDate = dueDate;
+    }
+
+    public void Delete(TimeProvider timeProvider)
+    {
+        DeletedAt = timeProvider.GetUtcNow();
     }
 
     private static void Validate(

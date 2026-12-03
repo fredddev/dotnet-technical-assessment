@@ -138,6 +138,25 @@ public class TaskItemTests
     }
 
     [Fact]
+    public void Create_ValidData_IsNotDeleted()
+    {
+        var task = CreateValid();
+
+        Assert.Null(task.DeletedAt);
+    }
+
+    [Fact]
+    public void Delete_ExistingTask_SetsDeletedAtToNow()
+    {
+        var task = CreateValid();
+        _time.Advance(TimeSpan.FromHours(2));
+
+        task.Delete(_time);
+
+        Assert.Equal(_time.GetUtcNow(), task.DeletedAt);
+    }
+
+    [Fact]
     public void Update_InvalidData_LeavesTaskUnchanged()
     {
         var task = CreateValid(dueDate: Today.AddDays(3));
