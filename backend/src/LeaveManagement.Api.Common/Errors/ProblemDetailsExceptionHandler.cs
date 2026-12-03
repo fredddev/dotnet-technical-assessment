@@ -1,3 +1,4 @@
+using FluentValidation;
 using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Domain.Exceptions;
 using Microsoft.AspNetCore.Diagnostics;
@@ -24,6 +25,10 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
     {
         ProblemDetails problemDetails = exception switch
         {
+            ValidationException validation => new ValidationProblemDetails(ToErrors(validation))
+            {
+                Status = StatusCodes.Status400BadRequest,
+            },
             InvalidCredentialsException => Problem(StatusCodes.Status401Unauthorized, exception.Message),
             NotFoundException => Problem(StatusCodes.Status404NotFound, exception.Message),
             ConflictException => Problem(StatusCodes.Status409Conflict, exception.Message),
@@ -42,4 +47,9 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
 
     private static ProblemDetails Problem(int status, string detail) =>
         new() { Status = status, Detail = detail };
+
+    private static Dictionary<string, string[]> ToErrors(ValidationException exception) =>
+        exception.Errors
+            .GroupBy(failure => failure.PropertyName)
+            .ToDictionary(group => group.Key, group => group.Select(failure => failure.ErrorMessage).ToArray());
 }
