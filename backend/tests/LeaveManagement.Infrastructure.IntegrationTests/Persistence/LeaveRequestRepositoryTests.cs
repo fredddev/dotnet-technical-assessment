@@ -85,6 +85,21 @@ public class LeaveRequestRepositoryTests : SqliteTestBase
         result.Select(r => r.Id).ShouldBe([own.Id]);
     }
 
+    [Fact]
+    public async Task ListByUserAsync_WithStatus_ShouldReturnOnlyThatStatus()
+    {
+        // Arrange
+        var pending = await AddLeaveRequestAsync(_owner.Id, new DateOnly(2026, 12, 14));
+        await AddLeaveRequestAsync(_owner.Id, new DateOnly(2026, 12, 21), LeaveStatus.Cancelled);
+        await using var context = CreateContext();
+
+        // Act
+        var result = await new LeaveRequestRepository(context).ListByUserAsync(_owner.Id, LeaveStatus.Pending, Ct);
+
+        // Assert
+        result.Select(r => r.Id).ShouldBe([pending.Id]);
+    }
+
     // ---------- Helpers ----------
 
     private async Task<LeaveRequest> AddLeaveRequestAsync(
