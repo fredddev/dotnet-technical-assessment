@@ -1,4 +1,5 @@
 using LeaveManagement.Application.Common.Interfaces;
+using LeaveManagement.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -28,6 +29,12 @@ public sealed class ApplicationDbContextInitialiser
     public Task InitialiseAsync(CancellationToken ct) =>
         _context.Database.MigrateAsync(ct);
 
-    public Task SeedAsync(CancellationToken ct) =>
-        Task.CompletedTask;
+    public async Task SeedAsync(CancellationToken ct)
+    {
+        var alex = User.Create("alex@leavemanagement.dev", "Alex Morgan", _passwordHasher.Hash(DemoPassword));
+        var sam = User.Create("sam@leavemanagement.dev", "Sam Rivera", _passwordHasher.Hash(DemoPassword));
+        _context.Users.AddRange(alex, sam);
+
+        await _context.SaveChangesAsync(ct);
+    }
 }
