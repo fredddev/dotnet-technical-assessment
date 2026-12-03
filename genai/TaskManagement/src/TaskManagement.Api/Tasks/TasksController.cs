@@ -45,4 +45,16 @@ public sealed class TasksController(TaskService taskService) : ControllerBase
 
         return NoContent();
     }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
+    {
+        var deleted = await taskService.DeleteAsync(User.GetUserId(), id, cancellationToken);
+        if (!deleted)
+        {
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "Task not found.");
+        }
+
+        return NoContent();
+    }
 }

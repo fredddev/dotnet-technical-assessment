@@ -52,6 +52,20 @@ public sealed class TaskService(TaskManagementDbContext db, TimeProvider timePro
         return true;
     }
 
+    /// <summary>Soft-deletes the task. Returns false if the task doesn't exist, is already deleted or belongs to another user.</summary>
+    public async Task<bool> DeleteAsync(int userId, int id, CancellationToken cancellationToken)
+    {
+        var task = await db.Tasks.SingleOrDefaultAsync(t => t.Id == id && t.UserId == userId, cancellationToken);
+        if (task is null)
+        {
+            return false;
+        }
+
+        task.Delete(timeProvider);
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
     /// <summary>Returns the task only if it belongs to the user; otherwise null.</summary>
     public async Task<TaskResponse?> GetAsync(int userId, int id, CancellationToken cancellationToken)
     {

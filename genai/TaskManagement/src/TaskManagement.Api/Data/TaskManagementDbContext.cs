@@ -34,6 +34,8 @@ public sealed class TaskManagementDbContext(DbContextOptions<TaskManagementDbCon
             task.Property(t => t.Title).IsRequired().HasMaxLength(TaskItem.TitleMaxLength);
             task.Property(t => t.Description).HasMaxLength(TaskItem.DescriptionMaxLength);
             task.Property(t => t.Status).HasConversion<string>();
+            // Soft delete: every query skips deleted tasks unless it calls IgnoreQueryFilters().
+            task.HasQueryFilter(t => t.DeletedAt == null);
             task.HasOne<User>()
                 .WithMany()
                 .HasForeignKey(t => t.UserId)
