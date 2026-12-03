@@ -97,8 +97,9 @@ public sealed class LeaveRequestService : ILeaveRequestService
         leaveRequest.Update(request.Type, period, request.Reason, Today());
 
         var active = await _repository.ListActiveByUserAsync(userId, ct);
+        var others = active.Where(r => r.Id != id).ToList();
 
-        if (active.Any(r => r.Period.Overlaps(period)))
+        if (others.Any(r => r.Period.Overlaps(period)))
         {
             throw new BusinessRuleException("The leave request overlaps another active request.");
         }
