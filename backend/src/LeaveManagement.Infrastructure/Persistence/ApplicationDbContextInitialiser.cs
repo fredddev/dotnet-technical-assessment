@@ -33,6 +33,11 @@ public sealed class ApplicationDbContextInitialiser
 
     public async Task SeedAsync(CancellationToken ct)
     {
+        if (await _context.Users.AnyAsync(ct))
+        {
+            return;
+        }
+
         var alex = User.Create("alex@leavemanagement.dev", "Alex Morgan", _passwordHasher.Hash(DemoPassword));
         var sam = User.Create("sam@leavemanagement.dev", "Sam Rivera", _passwordHasher.Hash(DemoPassword));
         _context.Users.AddRange(alex, sam);
