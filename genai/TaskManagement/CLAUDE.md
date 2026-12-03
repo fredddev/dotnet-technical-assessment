@@ -17,7 +17,7 @@ REST API where each user signs in, gets a JWT and manages **only their own** tas
 
 ## Prompt log
 
-One file per prompt: `docs/prompts/P<epic>.<n>-<story-slug>.md` (e.g. `P0.1-solution-and-claude-md.md`). Format:
+One file per prompt: `docs/prompts/P<epic>.<n>-<prompt-slug>.md`, where the slug says what the prompt does (e.g. `P0.1-generate-claude-md.md`, `P0.2-interview-ambiguities.md`). Format:
 
 ```markdown
 # P0.1 – <prompt title>
