@@ -42,6 +42,21 @@ public class ApplicationDbContextInitialiserTests : SqliteTestBase
         usersWithRequests.ShouldBe(2);
     }
 
+    [Fact]
+    public async Task SeedAsync_WhenRunTwice_ShouldNotDuplicateData()
+    {
+        // Arrange
+        await RunSeedAsync();
+
+        // Act
+        await RunSeedAsync();
+
+        // Assert
+        await using var context = CreateContext();
+        (await context.Users.CountAsync(Ct)).ShouldBe(2);
+        (await context.LeaveRequests.CountAsync(Ct)).ShouldBe(6);
+    }
+
     // ---------- Helpers ----------
 
     private async Task RunSeedAsync()
