@@ -235,6 +235,22 @@ public class LeaveRequestServiceTests
         await _repository.DidNotReceive().UpdateAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Update_WhenExtendingTheSameRequest_ShouldExcludeItFromOverlapAndBalance()
+    {
+        // Arrange
+        var vacations = ThirteenDaysOfVacation();
+        var existing = StubExisting(vacations[2]); // December 21-23, 3 of the 13 days
+        StubActiveRequests(vacations);
+        var request = new UpdateLeaveRequestRequest(LeaveType.Vacation, Dec(21), Dec(24), null); // 4 business days
+
+        // Act
+        await _sut.UpdateAsync(UserId, existing.Id, request, Ct);
+
+        // Assert
+        await _repository.Received(1).UpdateAsync(existing, Ct);
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
 
     private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
