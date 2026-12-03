@@ -4,5 +4,5 @@ namespace TaskManagement.Api.Tasks;
 public sealed record UpdateTaskRequest(
     string? Title,
     string? Description,
-    TaskItemStatus? Status,
+    string? Status,
     DateOnly? DueDate);

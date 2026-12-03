@@ -42,8 +42,12 @@ public sealed class TaskManagementApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         // The in-memory database lives as long as one connection to it stays open.
+        // ConfigureWebHost runs again for every WithWebHostBuilder, so only open it once.
         _keepAlive ??= new SqliteConnection(_connectionString);
-        _keepAlive.Open();
+        if (_keepAlive.State != System.Data.ConnectionState.Open)
+        {
+            _keepAlive.Open();
+        }
 
         // Not "Development": that environment loads the developer's user-secrets,
         // and the tests must only see the settings they set here.

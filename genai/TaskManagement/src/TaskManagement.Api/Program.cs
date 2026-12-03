@@ -55,6 +55,8 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseExceptionHandler();
+// Any 4xx/5xx without a body (401 from JwtBearer, unknown route, 405) becomes ProblemDetails.
+app.UseStatusCodePages();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
