@@ -50,12 +50,7 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
     public async Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct)
     {
-        var leaveRequest = await _repository.GetByIdAsync(id, ct);
-
-        if (leaveRequest is null || leaveRequest.UserId != userId)
-        {
-            throw new NotFoundException($"Leave request {id} was not found.");
-        }
+        var leaveRequest = await GetOwnedAsync(userId, id, ct);
 
         return leaveRequest.ToDto();
     }
@@ -70,13 +65,7 @@ public sealed class LeaveRequestService : ILeaveRequestService
     {
         await _updateValidator.ValidateAndThrowAsync(request, ct);
 
-        var leaveRequest = await _repository.GetByIdAsync(id, ct);
-
-        if (leaveRequest is null || leaveRequest.UserId != userId)
-        {
-            throw new NotFoundException($"Leave request {id} was not found.");
-        }
-
+        var leaveRequest = await GetOwnedAsync(userId, id, ct);
         var period = new DateRange(request.StartDate, request.EndDate);
 
         leaveRequest.Update(request.Type, period, request.Reason, Today());
@@ -88,12 +77,7 @@ public sealed class LeaveRequestService : ILeaveRequestService
 
     public async Task CancelAsync(Guid userId, Guid id, CancellationToken ct)
     {
-        var leaveRequest = await _repository.GetByIdAsync(id, ct);
-
-        if (leaveRequest is null || leaveRequest.UserId != userId)
-        {
-            throw new NotFoundException($"Leave request {id} was not found.");
-        }
+        var leaveRequest = await GetOwnedAsync(userId, id, ct);
 
         leaveRequest.Cancel();
 
@@ -101,6 +85,18 @@ public sealed class LeaveRequestService : ILeaveRequestService
     }
 
     private DateOnly Today() => DateOnly.FromDateTime(_timeProvider.GetUtcNow().UtcDateTime);
+
+    private async Task<LeaveRequest> GetOwnedAsync(Guid userId, Guid id, CancellationToken ct)
+    {
+        var leaveRequest = await _repository.GetByIdAsync(id, ct);
+
+        if (leaveRequest is null || leaveRequest.UserId != userId)
+        {
+            throw new NotFoundException($"Leave request {id} was not found.");
+        }
+
+        return leaveRequest;
+    }
 
     private async Task EnsureNoOverlapAndEnoughBalanceAsync(
         Guid userId, Guid? excludedId, LeaveType type, DateRange period, CancellationToken ct)
