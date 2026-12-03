@@ -33,8 +33,16 @@ public sealed class ProblemDetailsExceptionHandler : IExceptionHandler
             NotFoundException => Problem(StatusCodes.Status404NotFound, exception.Message),
             ConflictException => Problem(StatusCodes.Status409Conflict, exception.Message),
             BusinessRuleException => Problem(StatusCodes.Status422UnprocessableEntity, exception.Message),
-            _ => throw new NotImplementedException(),
+            // Never expose internal details (SQL, connection strings, stack traces) to the client.
+            _ => Problem(StatusCodes.Status500InternalServerError, "An unexpected error occurred."),
         };
+
+        // Expected exceptions (400, 401, 404, 409, 422) are not system errors: only 500s are logged as errors.
+        if (problemDetails.Status == StatusCodes.Status500InternalServerError)
+        {
+            _logger.LogError(exception, "Unhandled exception while processing {Method} {Path}",
+                httpContext.Request.Method, httpContext.Request.Path);
+        }
 
         httpContext.Response.StatusCode = problemDetails.Status!.Value;
 
