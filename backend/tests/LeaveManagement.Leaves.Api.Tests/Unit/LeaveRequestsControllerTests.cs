@@ -70,4 +70,20 @@ public class LeaveRequestsControllerTests
         ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
         ok.Value.ShouldBe(leaveRequest);
     }
+
+    [Fact]
+    public async Task List_WithStatusFilter_ShouldReturn200WithTheUsersRequests()
+    {
+        // Arrange
+        IReadOnlyList<LeaveRequestDto> leaveRequests = [SomeLeaveRequest(), SomeLeaveRequest()];
+        _service.ListAsync(_userId, LeaveStatus.Pending, Arg.Any<CancellationToken>()).Returns(leaveRequests);
+
+        // Act
+        var result = await _sut.List(LeaveStatus.Pending, Ct);
+
+        // Assert
+        var ok = result.Result.ShouldBeOfType<OkObjectResult>();
+        ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        ok.Value.ShouldBe(leaveRequests);
+    }
 }
