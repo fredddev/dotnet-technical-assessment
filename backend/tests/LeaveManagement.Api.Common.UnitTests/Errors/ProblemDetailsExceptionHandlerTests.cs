@@ -1,4 +1,5 @@
 using LeaveManagement.Api.Common.Errors;
+using LeaveManagement.Application.Common.Exceptions;
 using LeaveManagement.Domain.Exceptions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -37,5 +38,41 @@ public class ProblemDetailsExceptionHandlerTests
         _written.ShouldNotBeNull();
         _written.ProblemDetails.Status.ShouldBe(StatusCodes.Status422UnprocessableEntity);
         _written.ProblemDetails.Detail.ShouldBe("The request overlaps another one.");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_WithNotFoundException_ShouldReturn404()
+    {
+        // Act
+        await _sut.TryHandleAsync(_httpContext, new NotFoundException("Leave request not found."), TestContext.Current.CancellationToken);
+
+        // Assert
+        _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status404NotFound);
+        _written!.ProblemDetails.Status.ShouldBe(StatusCodes.Status404NotFound);
+        _written.ProblemDetails.Detail.ShouldBe("Leave request not found.");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_WithConflictException_ShouldReturn409()
+    {
+        // Act
+        await _sut.TryHandleAsync(_httpContext, new ConflictException("Email is already registered."), TestContext.Current.CancellationToken);
+
+        // Assert
+        _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status409Conflict);
+        _written!.ProblemDetails.Status.ShouldBe(StatusCodes.Status409Conflict);
+        _written.ProblemDetails.Detail.ShouldBe("Email is already registered.");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_WithInvalidCredentialsException_ShouldReturn401()
+    {
+        // Act
+        await _sut.TryHandleAsync(_httpContext, new InvalidCredentialsException(), TestContext.Current.CancellationToken);
+
+        // Assert
+        _httpContext.Response.StatusCode.ShouldBe(StatusCodes.Status401Unauthorized);
+        _written!.ProblemDetails.Status.ShouldBe(StatusCodes.Status401Unauthorized);
+        _written.ProblemDetails.Detail.ShouldBe("Invalid email or password.");
     }
 }
