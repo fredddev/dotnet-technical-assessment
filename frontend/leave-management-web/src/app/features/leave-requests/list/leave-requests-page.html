@@ -1,0 +1,100 @@
+<div class="header">
+  <h1 class="page-title">My leave requests</h1>
+  <a mat-flat-button routerLink="/leave-requests/new">
+    <mat-icon>add</mat-icon>
+    New request
+  </a>
+</div>
+
+@if (balance(); as balance) {
+  <mat-card class="balance" appearance="outlined">
+    <mat-card-content>
+      <span class="label">Vacation balance {{ balance.year }}</span>
+      <p class="balance-value">
+        <strong>{{ balance.remaining }}</strong> of {{ balance.allowed }} business days left
+      </p>
+      <mat-progress-bar mode="determinate" [value]="usedPercent()" aria-label="Vacation days used" />
+      <span class="hint">{{ balance.used }} used by pending and approved vacation requests</span>
+    </mat-card-content>
+  </mat-card>
+}
+
+@if (errorMessage(); as message) {
+  <p class="error-banner" role="alert">{{ message }}</p>
+}
+
+<mat-form-field appearance="outline" class="filter">
+  <mat-label>Status</mat-label>
+  <mat-select [value]="statusFilter()" (selectionChange)="onStatusChange($event.value)">
+    <mat-option [value]="null">All</mat-option>
+    @for (status of statuses; track status) {
+      <mat-option [value]="status">{{ status }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>
+
+<ng-template #actions let-request>
+  @if (request.status === 'Pending') {
+    <a mat-icon-button [routerLink]="['/leave-requests', request.id, 'edit']" matTooltip="Edit" aria-label="Edit request">
+      <mat-icon>edit</mat-icon>
+    </a>
+  }
+</ng-template>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading leave requests" />
+} @else if (requests().length === 0) {
+  <p class="empty">No leave requests to show.</p>
+} @else {
+  <table mat-table [dataSource]="requests()" class="requests-table">
+    <ng-container matColumnDef="type">
+      <th mat-header-cell *matHeaderCellDef>Type</th>
+      <td mat-cell *matCellDef="let request">{{ request.type }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="dates">
+      <th mat-header-cell *matHeaderCellDef>Dates</th>
+      <td mat-cell *matCellDef="let request">{{ request.startDate | dateOnly }} – {{ request.endDate | dateOnly }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="reason">
+      <th mat-header-cell *matHeaderCellDef>Reason</th>
+      <td mat-cell *matCellDef="let request">{{ request.reason || '—' }}</td>
+    </ng-container>
+
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let request"><app-status-badge [status]="request.status" /></td>
+    </ng-container>
+
+    <ng-container matColumnDef="actions">
+      <th mat-header-cell *matHeaderCellDef><span class="visually-hidden">Actions</span></th>
+      <td mat-cell *matCellDef="let request" class="actions">
+        <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: request }" />
+      </td>
+    </ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  </table>
+
+  <div class="cards">
+    @for (request of requests(); track request.id) {
+      <mat-card appearance="outlined">
+        <mat-card-content>
+          <div class="card-row">
+            <strong>{{ request.type }}</strong>
+            <app-status-badge [status]="request.status" />
+          </div>
+          <p class="card-dates">{{ request.startDate | dateOnly }} – {{ request.endDate | dateOnly }}</p>
+          @if (request.reason) {
+            <p class="card-reason">{{ request.reason }}</p>
+          }
+          <div class="card-actions">
+            <ng-container [ngTemplateOutlet]="actions" [ngTemplateOutletContext]="{ $implicit: request }" />
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+  </div>
+}
