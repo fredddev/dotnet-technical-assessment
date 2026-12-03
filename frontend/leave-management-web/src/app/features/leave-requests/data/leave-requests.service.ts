@@ -22,15 +22,16 @@ export class LeaveRequestsService {
     return this.http.get<LeaveBalance>(`${BASE_URL}/balance`);
   }
 
-  create(_input: LeaveRequestInput): Observable<LeaveRequest> {
-    throw new Error('Not implemented');
+  create(input: LeaveRequestInput): Observable<LeaveRequest> {
+    return this.http.post<LeaveRequest>(BASE_URL, input);
   }
 
-  update(_id: string, _input: LeaveRequestInput): Observable<void> {
-    throw new Error('Not implemented');
+  update(id: string, input: LeaveRequestInput): Observable<void> {
+    return this.http.put<void>(`${BASE_URL}/${id}`, input);
   }
 
-  cancel(_id: string): Observable<void> {
-    throw new Error('Not implemented');
+  // DELETE is a soft delete: the request becomes Cancelled (ADR-007).
+  cancel(id: string): Observable<void> {
+    return this.http.delete<void>(`${BASE_URL}/${id}`);
   }
 }
