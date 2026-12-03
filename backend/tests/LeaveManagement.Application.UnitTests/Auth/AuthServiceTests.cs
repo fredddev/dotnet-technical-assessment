@@ -85,6 +85,20 @@ public class AuthServiceTests
         await _users.DidNotReceive().AddAsync(Arg.Any<User>(), Arg.Any<CancellationToken>());
     }
 
+    [Fact]
+    public async Task Register_WhenEmailExistsWithDifferentCase_ShouldThrowConflictException()
+    {
+        // Arrange
+        _users.ExistsByEmailAsync(Email, Arg.Any<CancellationToken>()).Returns(true);
+        var request = ValidRegisterRequest() with { Email = "Ana@Example.COM" };
+
+        // Act
+        var act = () => _sut.RegisterAsync(request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<ConflictException>();
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
