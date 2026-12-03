@@ -114,7 +114,28 @@ public class AuthServiceTests
         await act.ShouldThrowAsync<ValidationException>();
     }
 
+    [Fact]
+    public async Task Login_WithValidCredentials_ShouldReturnToken()
+    {
+        // Arrange
+        StubExistingUser();
+
+        // Act
+        var result = await _sut.LoginAsync(new LoginRequest(Email, Password), Ct);
+
+        // Assert
+        result.ShouldBe(new AuthResponse(Token));
+    }
+
     // ---------- Helpers ----------
 
     private static RegisterRequest ValidRegisterRequest() => new(FullName, Email, Password);
+
+    private User StubExistingUser()
+    {
+        var user = User.Create(Email, FullName, PasswordHash);
+        _users.GetByEmailAsync(Email, Arg.Any<CancellationToken>()).Returns(user);
+        _tokens.Generate(user).Returns(Token);
+        return user;
+    }
 }
