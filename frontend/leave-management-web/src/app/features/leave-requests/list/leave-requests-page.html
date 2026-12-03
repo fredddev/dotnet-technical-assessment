@@ -38,6 +38,9 @@
     <a mat-icon-button [routerLink]="['/leave-requests', request.id, 'edit']" matTooltip="Edit" aria-label="Edit request">
       <mat-icon>edit</mat-icon>
     </a>
+    <button mat-icon-button type="button" (click)="cancel(request)" matTooltip="Cancel request" aria-label="Cancel request">
+      <mat-icon>event_busy</mat-icon>
+    </button>
   }
 </ng-template>
 
