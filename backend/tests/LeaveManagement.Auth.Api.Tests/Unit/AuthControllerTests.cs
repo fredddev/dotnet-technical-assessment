@@ -36,4 +36,21 @@ public class AuthControllerTests
         created.ControllerName.ShouldBe("Users");
         created.Value.ShouldBe(user);
     }
+
+    [Fact]
+    public async Task Login_WithValidCredentials_ShouldReturn200WithTheToken()
+    {
+        // Arrange
+        var request = new LoginRequest("ana@example.com", "Secret123!");
+        var response = new AuthResponse("header.payload.signature");
+        _authService.LoginAsync(request, Arg.Any<CancellationToken>()).Returns(response);
+
+        // Act
+        var result = await _sut.Login(request, TestContext.Current.CancellationToken);
+
+        // Assert
+        var ok = result.Result.ShouldBeOfType<OkObjectResult>();
+        ok.StatusCode.ShouldBe(StatusCodes.Status200OK);
+        ok.Value.ShouldBe(response);
+    }
 }
