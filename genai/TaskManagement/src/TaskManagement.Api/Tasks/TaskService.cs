@@ -11,7 +11,7 @@ public sealed class TaskService(TaskManagementDbContext db, TimeProvider timePro
             userId,
             request.Title ?? string.Empty,
             request.Description,
-            request.Status,
+            TaskItemStatusParser.Parse(request.Status),
             request.DueDate,
             timeProvider);
 
@@ -44,7 +44,7 @@ public sealed class TaskService(TaskManagementDbContext db, TimeProvider timePro
         task.Update(
             request.Title ?? string.Empty,
             request.Description,
-            request.Status,
+            TaskItemStatusParser.Parse(request.Status),
             request.DueDate,
             timeProvider);
 
