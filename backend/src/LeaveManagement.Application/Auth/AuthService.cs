@@ -32,8 +32,12 @@ public sealed class AuthService : IAuthService
         _logger = logger;
     }
 
-    public Task<UserDto> RegisterAsync(RegisterRequest request, CancellationToken ct) =>
+    public async Task<UserDto> RegisterAsync(RegisterRequest request, CancellationToken ct)
+    {
+        await _registerValidator.ValidateAndThrowAsync(request, ct);
+
         throw new NotImplementedException();
+    }
 
     public Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct) =>
         throw new NotImplementedException();
