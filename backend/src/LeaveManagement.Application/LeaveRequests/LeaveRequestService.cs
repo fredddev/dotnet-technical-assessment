@@ -1,0 +1,53 @@
+using FluentValidation;
+using LeaveManagement.Application.Common.Exceptions;
+using LeaveManagement.Application.Common.Interfaces;
+using LeaveManagement.Application.LeaveRequests.Dtos;
+using LeaveManagement.Domain.Entities;
+using LeaveManagement.Domain.Enums;
+using LeaveManagement.Domain.Exceptions;
+using LeaveManagement.Domain.Policies;
+using LeaveManagement.Domain.ValueObjects;
+using Microsoft.Extensions.Logging;
+
+namespace LeaveManagement.Application.LeaveRequests;
+
+public sealed class LeaveRequestService : ILeaveRequestService
+{
+    private readonly ILeaveRequestRepository _repository;
+    private readonly IValidator<CreateLeaveRequestRequest> _createValidator;
+    private readonly IValidator<UpdateLeaveRequestRequest> _updateValidator;
+    private readonly TimeProvider _timeProvider;
+    private readonly ILogger<LeaveRequestService> _logger;
+
+    public LeaveRequestService(
+        ILeaveRequestRepository repository,
+        IValidator<CreateLeaveRequestRequest> createValidator,
+        IValidator<UpdateLeaveRequestRequest> updateValidator,
+        TimeProvider timeProvider,
+        ILogger<LeaveRequestService> logger)
+    {
+        _repository = repository;
+        _createValidator = createValidator;
+        _updateValidator = updateValidator;
+        _timeProvider = timeProvider;
+        _logger = logger;
+    }
+
+    public Task<LeaveRequestDto> CreateAsync(Guid userId, CreateLeaveRequestRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<LeaveRequestDto> GetByIdAsync(Guid userId, Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<IReadOnlyList<LeaveRequestDto>> ListAsync(Guid userId, LeaveStatus? status, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task<LeaveBalanceDto> GetBalanceAsync(Guid userId, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task UpdateAsync(Guid userId, Guid id, UpdateLeaveRequestRequest request, CancellationToken ct) =>
+        throw new NotImplementedException();
+
+    public Task CancelAsync(Guid userId, Guid id, CancellationToken ct) =>
+        throw new NotImplementedException();
+}
