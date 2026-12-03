@@ -73,5 +73,27 @@ public class LeaveRequestServiceTests
         await _repository.Received(1).AddAsync(Arg.Is<LeaveRequest>(r => r.Id == result.Id && r.UserId == UserId), Ct);
     }
 
+    [Fact]
+    public async Task Create_WhenOverlapsActiveRequest_ShouldThrowBusinessRuleException()
+    {
+        // Arrange
+        StubActiveRequests(Pending(LeaveType.Personal, Dec(10), Dec(14)));
+        var request = new CreateLeaveRequestRequest(LeaveType.Vacation, Dec(7), Dec(11), null);
+
+        // Act
+        var act = () => _sut.CreateAsync(UserId, request, Ct);
+
+        // Assert
+        await act.ShouldThrowAsync<BusinessRuleException>();
+        await _repository.DidNotReceive().AddAsync(Arg.Any<LeaveRequest>(), Arg.Any<CancellationToken>());
+    }
+
     private static DateOnly Dec(int day) => new(2026, 12, day);
+
+    private static LeaveRequest Pending(LeaveType type, DateOnly start, DateOnly end, Guid? userId = null) =>
+        LeaveRequest.Create(userId ?? UserId, type, new DateRange(start, end), null, Today);
+
+    private void StubActiveRequests(params LeaveRequest[] requests) =>
+        _repository.ListActiveByUserAsync(UserId, Arg.Any<CancellationToken>()).Returns(requests);
+
 }
